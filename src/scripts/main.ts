@@ -138,7 +138,8 @@ export function start() {
   const P: FormState[] = [];
   for (let i = 0; i < NFORMS; i++) P.push({ s: 0, se: 0, u: 0, e: 0, o: 0 });
 
-  // touch: nessuna rotella da ammorbidire, ma la stessa regia deve scorrere morbida come su desktop
+  // touch su layout mobile: nessuna rotella da ammorbidire, ma la regia deve scorrere morbida come su desktop.
+  // Con il layout desktop (anche "sito desktop" dal telefono) tutto resta com’era.
   const touch = !reduce && window.matchMedia('(hover: none) and (pointer: coarse)').matches;
   const flows: { el: HTMLElement; top: number; h: number }[] = blocks.filter((b) => b.el.classList.contains('flow'));
   // i contatti diventano testo da leggere dal titolo in giù: lì le tessere si attenuano come nelle sezioni libere
@@ -149,7 +150,7 @@ export function start() {
   function measure() {
     const iw = window.innerWidth, ih = window.innerHeight;
     // su telefono la barra del browser cambia l'altezza a metà scroll: le battute non devono saltare per questo
-    if (!touch || iw !== vw || Math.abs(ih - vh) > 160) vh = ih;
+    if (!touch || iw >= 900 || iw !== vw || Math.abs(ih - vh) > 160) vh = ih;
     vw = iw;
     maxScroll = Math.max(1, document.documentElement.scrollHeight - vh);
     blocks.forEach((b) => { b.top = absTop(b.el); b.h = b.el.offsetHeight; });
@@ -399,7 +400,7 @@ export function start() {
     lenis?.raf(now);
     let y = scrollY();
     rawY = y;
-    if (touch) {
+    if (touch && vw < 900) {
       // il dito sposta la pagina; la regia la insegue con una molla corta, come fa Lenis con la rotella
       ys = ys < 0 ? y : ys + (y - ys) * (1 - Math.exp(-dt * 8));
       if (Math.abs(y - ys) < 0.1) ys = y;
