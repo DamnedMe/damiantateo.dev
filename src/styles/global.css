@@ -130,7 +130,8 @@ main{position:relative;z-index:2;overflow-x:clip}
 .dock{pointer-events:auto;display:flex;align-items:center;gap:var(--s-2);padding:8px 8px 8px 18px;min-height:56px;width:100%;
   -webkit-backdrop-filter:blur(20px) saturate(1.15);backdrop-filter:blur(20px) saturate(1.15);
   transform:translate3d(0,-160%,0);transition:transform .5s var(--ease);visibility:hidden}
-.dock.show,.dock:focus-within{transform:none;visibility:visible}
+/* resta aperta anche quando ci si arriva con la tastiera, ma non dopo un clic: in cima l'intestazione basta */
+.dock.show,.dock:has(:focus-visible){transform:none;visibility:visible}
 .dock.was{visibility:visible}
 .dock .brand{margin-right:auto}
 @media (min-width:900px){ .dock{width:auto} .dock .brand{margin-right:var(--s-4)} }
