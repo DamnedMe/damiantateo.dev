@@ -208,12 +208,13 @@ export const projects: Project[] = [
   {
     name: 'Ideal',
     status: { label: 'Beta', mark: 'off' },
-    text: 'Un IDE non convenzionale per web developer: worktree, editor, Azure e SQL in un posto solo, più un client mobile (Ideal-eco) per lavorare anche dal telefono.',
-    tags: 'TypeScript · IDE desktop · Client mobile',
+    text: 'Un IDE desktop open source per sviluppatori .NET: worktree, editor, Azure e SQL in un posto solo, più un client mobile (Ideal-eco) per lavorare anche dal telefono.',
+    tags: 'Open source · TypeScript · IDE desktop · Client mobile',
     shot: { src: '/img/prev-ideal.webp', alt: 'Ideal: l’editor con l’albero dei file e il codice aperto', w: 1280, h: 800 },
     links: [
       { kind: 'github', href: 'https://github.com/DamnedMe/Ideal', label: 'Ideal su GitHub' },
-      { kind: 'demo', href: 'https://damnedme.github.io/Ideal-eco/', label: 'Demo' },
+      { kind: 'site', href: 'https://damnedme.github.io/Ideal/', label: 'Sito' },
+      { kind: 'demo', href: 'https://damnedme.github.io/Ideal-eco/', label: 'Demo Ideal-eco' },
     ],
   },
   {
