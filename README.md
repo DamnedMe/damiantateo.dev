@@ -26,4 +26,4 @@ Chi ha attivato "riduci movimento" nel sistema vede la pagina composta in colonn
 
 ## Pubblicazione
 
-Pensato per Cloudflare Pages: comando di build `npm run build`, cartella di output `dist`. `public/_headers` imposta la cache lunga per i file con hash.
+Pubblicato su GitHub Pages con dominio damiantateo.com: ogni push su `main` avvia `.github/workflows/deploy.yml` (build Astro, cartella `dist`). Il dominio è in `public/CNAME`.
