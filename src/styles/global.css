@@ -346,6 +346,12 @@ main{position:relative;z-index:2;overflow-x:clip}
 footer{padding:var(--s-8) 0 var(--s-6)}
 footer .wrap{display:flex;flex-wrap:wrap;gap:var(--s-2) var(--s-5);justify-content:space-between}
 
+/* misura dei punti di aggancio della tessera colorata (main.ts): stato attivo, niente transizioni né traslazioni */
+.measuring *{transition:none!important}
+.measuring .beat,.measuring [data-m]{transform:none!important}
+.js .wd.on-m{font-stretch:112%}
+.js .proj.on-m .proj-name{font-stretch:112%;transform:none}
+
 /* ---------- chi preferisce meno movimento: niente scene fissate, tutto composto e leggibile in colonna ---------- */
 .reduce .scene{height:auto}
 .reduce .pin{position:static;height:auto;min-height:0;overflow:visible;padding:var(--s-9) 0}
