@@ -1,0 +1,5 @@
+---
+interface Props { count: number }
+const { count } = Astro.props;
+---
+<p class="ticks" aria-hidden="true">{Array.from({ length: count }, () => <i></i>)}</p>

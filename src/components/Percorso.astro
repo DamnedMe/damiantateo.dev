@@ -1,0 +1,30 @@
+---
+// 04 · Percorso: sette battute in ordine di tempo, l'anno scorre cifra per cifra
+import Kicker from './Kicker.astro';
+import Ticks from './Ticks.astro';
+import { jobs, yearsOfExperience, yearsInWords } from '../data/site';
+const years = yearsOfExperience();
+---
+<section class="scene" id="percorso" data-sec data-form="4" data-steps={jobs.length}>
+  <div class="pin"><div class="wrap grid"><div class="pane pane-l">
+    <Kicker n="04" label="Percorso" />
+    <p class="sub"><span data-anni="W">{yearsInWords(years, true)}</span> anni su prodotti reali, a contatto con clienti enterprise.</p>
+    <div class="yr odo" data-odo={jobs.map((j) => j.year).join(',')} aria-hidden="true"></div>
+    <div class="beats job">
+      {jobs.map((j, i) => (
+        <article class="beat" data-b={i}>
+          <p class="beat-meta label">
+            <span>{j.period}</span>
+            {j.where.map((w) => <span>{w}</span>)}
+            {j.badge === 'consulenza' && <span class="chip"><i class="mark mark-o"></i>In consulenza</span>}
+            {j.badge === 'adesso' && <span class="chip"><i class="mark mark-on tick"></i>Adesso</span>}
+          </p>
+          <h3 class="beat-t">{j.title}</h3>
+          <p class="beat-d">{j.text}</p>
+          <p class="beat-tags label">{j.tags}</p>
+        </article>
+      ))}
+    </div>
+    <Ticks count={jobs.length} />
+  </div></div></div>
+</section>

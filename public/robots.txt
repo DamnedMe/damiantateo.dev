@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://damiantateo.com/sitemap-index.xml

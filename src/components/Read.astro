@@ -1,0 +1,8 @@
+---
+// Frase che si accende parola per parola con lo scroll. Le parole sono già divise qui, alla build:
+// chi usa un lettore di schermo legge la frase intera, una volta sola.
+interface Props { text: string; tag?: 'p' | 'h3'; class?: string }
+const { text, tag: Tag = 'p', class: cls } = Astro.props;
+const words = text.trim().split(/\s+/);
+---
+<Tag class:list={[cls, 'read']} data-m="read" style={`--n:${words.length}`}><span class="sr">{text}</span>{words.map((w, i) => <Fragment><span class="w" aria-hidden="true" style={`--i:${i}`}>{w}</span>{i < words.length - 1 ? ' ' : ''}</Fragment>)}</Tag>
