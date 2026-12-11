@@ -173,7 +173,7 @@ export function start() {
   $$<HTMLAnchorElement>('a[href^="#"]').forEach((a) =>
     a.addEventListener('click', (e) => {
       const t = document.querySelector<HTMLElement>(a.getAttribute('href') || '');
-      if (t) { e.preventDefault(); goTo(t); }
+      if (t) { e.preventDefault(); goTo(t); if (a.closest('.dock')) a.blur(); }
     }),
   );
 
