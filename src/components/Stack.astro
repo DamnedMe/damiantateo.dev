@@ -1,0 +1,21 @@
+---
+// 05 · Stack: sei strati, dal basso verso l'alto
+import Kicker from './Kicker.astro';
+import { stack } from '../data/site';
+const top = [...stack].map((l, i) => ({ ...l, i })).reverse();
+---
+<section class="scene" id="stack" data-sec data-form="5" data-steps={stack.length}>
+  <div class="pin"><div class="wrap grid"><div class="pane pane-r">
+    <Kicker n="05" label="Stack" />
+    <p class="sub">Dal database all’interfaccia, fino all’AI. Si legge dal basso.</p>
+    <ol class="layers" reversed>
+      {top.map((l) => <li><span class="label" data-w={l.i}>{String(l.i + 1).padStart(2, '0')}</span><span class="wd" data-w={l.i}>{l.name}</span></li>)}
+    </ol>
+    <div class="beats techs">
+      {stack.map((l, i) => (
+        <p class="beat" data-b={i}>{[...l.main.map((t) => ({ t, b: true })), ...l.rest.map((t) => ({ t, b: false }))].map((x, k) => <Fragment>{k > 0 && ', '}{x.b ? <b>{x.t}</b> : x.t}</Fragment>)}</p>
+      ))}
+    </div>
+    <p class="label techs-note">In evidenza quello che uso ogni giorno.</p>
+  </div></div></div>
+</section>

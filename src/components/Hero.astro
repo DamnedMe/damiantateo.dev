@@ -1,0 +1,33 @@
+---
+import Icon from './Icon.astro';
+import { nav, site, yearsOfExperience, yearsInWords } from '../data/site';
+const [first, last] = site.name.split(' ');
+const years = yearsOfExperience();
+// lettere già divise: salgono una dopo l'altra al caricamento, senza attendere JavaScript
+const letters = (word: string, line: number) => word.split('').map((ch, ci) => ({ ch, i: line * 4 + ci }));
+---
+<header class="hero" id="top" data-sec data-form="0">
+  <div class="top"><div class="wrap top-in">
+    <a class="brand" href="#top"><i class="mark mark-on"></i>{site.name}</a>
+    <nav class="nav" aria-label="Navigazione">
+      {nav.map((n) => <a href={n.href} data-i={n.i}>{n.label}</a>)}
+    </nav>
+    <button class="btn btn-icon js-theme" type="button" aria-label="Cambia tema chiaro o scuro"><Icon name="theme" /></button>
+    <a class="btn btn-s" href="#contatti">Contatti</a>
+  </div></div>
+  <div class="wrap grid"><div class="col">
+    <div class="hero-in"><p class="hero-role hero-fade">{site.role}</p></div>
+    <h1 class="name" aria-label={site.name}>
+      <span class="l1" aria-hidden="true">{letters(first, 0).map((l) => <span class="ch" style={`--i:${l.i}`}>{l.ch}</span>)}</span><span class="l2" aria-hidden="true">{letters(last, 1).map((l) => <span class="ch" style={`--i:${l.i}`}>{l.ch}</span>)}</span>
+    </h1>
+    <div class="hero-in"><div class="hero-fade">
+      <p class="lead">Da oltre <span data-anni="w">{yearsInWords(years)}</span> anni progetto e sviluppo software enterprise: architetture a microservizi, applicazioni web complesse e prodotti potenziati dall’intelligenza artificiale.</p>
+      <div class="actions">
+        <a class="cta cta-1" href="#contatti"><span>Lavoriamo insieme</span><i class="ar"><Icon name="arrow-ne" /></i></a>
+        <a class="cta cta-2" href="#progetti"><span>Guarda i progetti</span><i class="ar"><Icon name="arrow-down" /></i></a>
+      </div>
+      <p class="hero-loc label">{site.location}</p>
+    </div></div>
+  </div></div>
+  <p class="cue" aria-hidden="true"><i class="mark mark-on"></i>Scorri: le tessere si compongono</p>
+</header>

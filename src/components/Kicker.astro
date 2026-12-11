@@ -1,0 +1,5 @@
+---
+interface Props { n?: string; label: string; rise?: boolean; on?: boolean }
+const { n, label, rise = false, on = true } = Astro.props;
+---
+<h2 class="kicker" data-m={rise ? 'rise' : undefined}><i class:list={['mark', { 'mark-on': on }]}></i>{n && <span class="kn">{n}</span>}{label}</h2>

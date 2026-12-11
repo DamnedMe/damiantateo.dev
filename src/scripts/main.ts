@@ -1,0 +1,347 @@
+/*
+ * Regia della pagina. Lo scroll è l'unica linea del tempo: Lenis ammorbidisce la rotella,
+ * poi ogni movimento è funzione diretta della posizione, nello stesso fotogramma.
+ * Le scene fissate avanzano a battute; le tessere 3D (tiles.ts) arrivano dopo il primo disegno.
+ */
+import Lenis from 'lenis';
+import { $$, absTop, clamp, easeIO, easeOut, plate, sstep, type FormState } from './util';
+import { site } from '../data/site';
+import type { Tiles } from './tiles';
+
+const HOLD = 0.35;
+const NFORMS = 8;
+const KIND: Record<string, [number, number]> = { rise: [0.97, 0.3], read: [0.86, 0.5], clip: [0.95, 0.55], count: [0.92, 0.4] };
+const YEAR_WORDS = ['zero', 'uno', 'due', 'tre', 'quattro', 'cinque', 'sei', 'sette', 'otto', 'nove', 'dieci', 'undici', 'dodici', 'tredici', 'quattordici', 'quindici', 'sedici', 'diciassette', 'diciotto', 'diciannove', 'venti'];
+
+type Beat = { el: HTMLElement; b: number; op: number; ty: string | null };
+type Word = { el: HTMLElement; w: number; a: number };
+type OdoCol = { strip: HTMLElement; idx: number[]; last: number };
+type Scene = { el: HTMLElement; pin: HTMLElement; steps: number; form: number; top: number; range: number; s: number; idx: number; beats: Beat[]; words: Word[]; odos: OdoCol[][]; ticks: HTMLElement[] };
+type Block = { el: HTMLElement; form: number; top: number; h: number; scene: Scene | null };
+type Item = { el: HTMLElement; kind: string; top: number; h: number; last: string | null; to: number };
+type Proj = { el: HTMLElement; c: number; h: number; f: number; on: boolean };
+type Band = { el: HTMLElement; dir: number; top: number; w: number; last: string | null };
+
+/* contatore: una colonna per cifra, le cifre uguali di seguito non si muovono */
+function buildOdo(el: HTMLElement): OdoCol[] {
+  const vals = (el.getAttribute('data-odo') || '').split(',');
+  const len = vals[0].length, cols: OdoCol[] = [];
+  for (let c = 0; c < len; c++) {
+    const col = document.createElement('span'), strip = document.createElement('span'), idx: number[] = [];
+    let prev: string | null = null, n = -1;
+    col.className = 'odo-col';
+    strip.className = 'odo-strip';
+    for (let b = 0; b < vals.length; b++) {
+      const ch = vals[b].charAt(c);
+      if (ch !== prev) {
+        const d = document.createElement('span');
+        d.textContent = ch;
+        strip.appendChild(d);
+        n++;
+        prev = ch;
+      }
+      idx.push(n);
+    }
+    col.appendChild(strip);
+    el.appendChild(col);
+    cols.push({ strip, idx, last: -1 });
+  }
+  return cols;
+}
+function setOdo(cols: OdoCol[], se: number) {
+  for (const col of cols) {
+    const i = clamp(Math.floor(se), 0, col.idx.length - 1), j = Math.min(i + 1, col.idx.length - 1);
+    const pos = col.idx[i] + (col.idx[j] - col.idx[i]) * (se - i);
+    if (pos !== col.last) {
+      col.strip.style.transform = 'translate3d(0,' + (-pos).toFixed(3) + 'em,0)';
+      col.last = pos;
+    }
+  }
+}
+
+export function start() {
+  const root = document.documentElement;
+  root.classList.add('js');
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (reduce) root.classList.add('reduce');
+
+  /* ---------- tema: segue il sistema finché il visitatore non sceglie, poi la scelta resta ---------- */
+  const isDark = () => getComputedStyle(root).getPropertyValue('--is-dark').trim() === '1';
+  const themeListeners: ((dark: boolean) => void)[] = [];
+  const themeChanged = () => themeListeners.forEach((f) => f(isDark()));
+  $$('.js-theme').forEach((b) =>
+    b.addEventListener('click', () => {
+      const next = isDark() ? 'light' : 'dark';
+      root.setAttribute('data-theme', next);
+      try { localStorage.setItem('theme', next); } catch { /* navigazione privata */ }
+    }),
+  );
+  new MutationObserver(themeChanged).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
+  window.matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', themeChanged);
+
+  /* ---------- anni di esperienza: calcolati alla build e riallineati qui, così non invecchiano mai ---------- */
+  {
+    const now = new Date(), { year, month } = site.careerStart;
+    const yrs = now.getFullYear() - year - (now.getMonth() + 1 < month ? 1 : 0);
+    if (yrs >= 1 && yrs < YEAR_WORDS.length) {
+      $$('[data-anni]').forEach((el) => {
+        const k = el.getAttribute('data-anni');
+        if (k === 'n') { el.setAttribute('data-to', String(yrs)); el.textContent = String(yrs); }
+        else { const w = YEAR_WORDS[yrs]; el.textContent = k === 'W' ? w.charAt(0).toUpperCase() + w.slice(1) : w; }
+      });
+    }
+  }
+
+  /* ---------- scroll fluido ---------- */
+  let lenis: Lenis | null = null;
+  if (!reduce) {
+    try { lenis = new Lenis({ lerp: 0.1, smoothWheel: true, wheelMultiplier: 1, autoRaf: false }); } catch { lenis = null; }
+  }
+
+  /* ---------- copia email ---------- */
+  const copy = document.getElementById('copy');
+  copy?.addEventListener('click', () => {
+    const txt = document.getElementById('mail')?.textContent || '';
+    const done = (ok: boolean) => {
+      copy.textContent = ok ? 'Email copiata' : 'Seleziona l’indirizzo e copialo';
+      setTimeout(() => { copy.textContent = 'Copia email'; }, 2400);
+    };
+    try { navigator.clipboard.writeText(txt).then(() => done(true), () => done(false)); } catch { done(false); }
+  });
+
+  /* ---------- inventario ---------- */
+  const blocks: Block[] = $$('[data-sec]').map((el) => ({ el, form: +(el.getAttribute('data-form') || 0), top: 0, h: 0, scene: null }));
+  const scenes: Scene[] = $$('.scene').map((el) => {
+    const steps = +(el.getAttribute('data-steps') || 1);
+    el.style.setProperty('--beats', String(steps - 1 + HOLD * 2));
+    const sc: Scene = {
+      el, pin: el.querySelector<HTMLElement>('.pin')!, steps, form: +(el.getAttribute('data-form') || 0), top: 0, range: 1, s: -1, idx: -1,
+      beats: $$('.beat', el).map((b) => ({ el: b, b: +(b.getAttribute('data-b') || 0), op: -1, ty: null })),
+      words: $$('[data-w]', el).map((w) => ({ el: w, w: +(w.getAttribute('data-w') || 0), a: -1 })),
+      odos: $$('[data-odo]', el).map(buildOdo),
+      ticks: $$('.ticks i', el),
+    };
+    blocks.forEach((b) => { if (b.el === el) b.scene = sc; });
+    return sc;
+  });
+  const items: Item[] = $$('[data-m]').map((el) => ({ el, kind: el.getAttribute('data-m') || 'rise', top: 0, h: 0, last: null, to: +(el.getAttribute('data-to') || 0) }));
+  const projs: Proj[] = $$('.proj').map((el) => ({ el, c: 0, h: 1, f: -1, on: false }));
+  const bands: Band[] = $$('.band-track').map((el) => ({ el, dir: +(el.getAttribute('data-band') || 1), top: 0, w: 0, last: null }));
+  const slides = $$('.pv-s');
+  let lastPs = -1;
+  const dockEl = document.getElementById('dock')!;
+  let dockOn = false, dAcc = 0, prevY = -1;
+  const heroEl = document.getElementById('top')!;
+  let heroU = -1;
+  const progEl = document.getElementById('prog')!;
+  const navLinks = $$('.nav a, .dots a');
+  const P: FormState[] = [];
+  for (let i = 0; i < NFORMS; i++) P.push({ s: 0, se: 0, u: 0, e: 0, o: 0 });
+
+  let vh = 1, vw = 1, maxScroll = 1;
+  function measure() {
+    vh = window.innerHeight;
+    vw = window.innerWidth;
+    maxScroll = Math.max(1, document.documentElement.scrollHeight - vh);
+    blocks.forEach((b) => { b.top = absTop(b.el); b.h = b.el.offsetHeight; });
+    scenes.forEach((sc) => { sc.top = absTop(sc.el); sc.range = Math.max(1, sc.el.offsetHeight - sc.pin.offsetHeight); });
+    items.forEach((it) => { it.top = absTop(it.el); it.h = it.el.offsetHeight; });
+    projs.forEach((p) => { p.h = p.el.offsetHeight; p.c = absTop(p.el) + p.h / 2; });
+    bands.forEach((b) => { b.top = absTop(b.el.parentElement); b.w = b.el.offsetWidth; b.last = null; });
+    const pv = document.querySelector<HTMLElement>('.pv');
+    if (pv && pv.offsetHeight) root.style.setProperty('--pv-top', Math.round(vh / 2 + 25 - pv.offsetHeight / 2) + 'px');
+  }
+
+  /* ---------- ancore ---------- */
+  function goTo(el: HTMLElement) {
+    const isScene = el.classList.contains('scene') || el.id === 'top';
+    let y = clamp(absTop(el) - (isScene ? 0 : 84), 0, maxScroll);
+    if (el.id === 'contatti') y = maxScroll;
+    if (lenis) lenis.scrollTo(y, { duration: 1.5 });
+    else window.scrollTo({ top: y, behavior: reduce ? 'auto' : 'smooth' });
+  }
+  $$<HTMLAnchorElement>('a[href^="#"]').forEach((a) =>
+    a.addEventListener('click', (e) => {
+      const t = document.querySelector<HTMLElement>(a.getAttribute('href') || '');
+      if (t) { e.preventDefault(); goTo(t); }
+    }),
+  );
+
+  /* ---------- tutto ciò che nella pagina dipende dallo scroll: stessa posizione, stesso fotogramma ---------- */
+  let activeIdx = -1;
+  const setVar = (it: Item, name: string, v: string) => { if (it.last !== v) { it.el.style.setProperty(name, v); it.last = v; } };
+
+  function updateDom(y: number): number {
+    let i: number, p: number;
+    // hero: il nome si apre e lascia la scena
+    const u = clamp(y / (vh * 0.8), 0, 1);
+    if (heroU !== u) { heroEl.style.setProperty('--u', u.toFixed(4)); heroU = u; }
+    P[0].u = clamp(y / vh, 0, 1);
+    P[0].o = P[0].u;
+
+    // elementi delle sezioni libere
+    if (!reduce) {
+      for (i = 0; i < items.length; i++) {
+        const it = items[i];
+        if (it.kind === 'par') {
+          p = clamp((y + vh - it.top) / (vh + it.h), 0, 1);
+          setVar(it, '--p', p.toFixed(4));
+        } else {
+          const k = KIND[it.kind] || KIND.rise;
+          const top = Math.min(it.top, maxScroll + vh * (k[0] - k[1])); // tutto si completa anche a fine pagina
+          p = clamp((y + vh * k[0] - top) / (vh * k[1]), 0, 1);
+          if (it.kind === 'rise' || it.kind === 'clip') p = easeOut(p);
+          if (it.kind === 'count') {
+            const n = String(Math.round(it.to * easeOut(p)));
+            if (it.last !== n) { it.el.textContent = n; it.last = n; }
+          } else {
+            setVar(it, '--p', p.toFixed(3));
+          }
+        }
+      }
+    }
+
+    // settori: due righe che scorrono in versi opposti e arrivano fino in fondo prima di uscire dallo schermo
+    for (i = 0; i < bands.length; i++) {
+      const bd = bands[i], bp = reduce ? 0 : clamp((y + vh * 0.95 - bd.top) / (vh * 0.8), 0, 1), range = Math.max(0, bd.w - vw);
+      const bx = (-(bd.dir > 0 ? bp : 1 - bp) * range).toFixed(1);
+      if (!reduce && bx !== bd.last) { bd.el.style.transform = 'translate3d(' + bx + 'px,0,0)'; bd.last = bx; }
+    }
+
+    // menù compatto: compare risalendo, si nasconde scendendo, in cima non serve
+    const dy = prevY < 0 ? 0 : y - prevY;
+    prevY = y;
+    if (dy > 0) dAcc = Math.max(0, dAcc) + dy;
+    else if (dy < 0) dAcc = Math.min(0, dAcc) + dy;
+    let want = dockOn;
+    if (y < vh * 0.5) want = false;
+    else if (reduce) want = true;
+    else if (dAcc < -36) want = true;
+    else if (dAcc > 14) want = false;
+    if (want !== dockOn) { dockOn = want; dockEl.classList.add('was'); dockEl.classList.toggle('show', want); }
+
+    // scene fissate: s è la battuta corrente, continua
+    for (i = 0; i < scenes.length; i++) {
+      const sc = scenes[i], span = sc.steps - 1, prm = P[sc.form];
+      const raw = ((y - sc.top) / sc.range) * (span + HOLD * 2) - HOLD;
+      let s = clamp(raw, 0, span);
+      if (reduce) s = Math.round(clamp((y + vh * 0.5 - sc.top) / Math.max(1, sc.el.offsetHeight), 0, 1) * span);
+      prm.s = s;
+      prm.se = plate(s);
+      prm.o = s / span;
+      prm.e = clamp((y + vh - sc.top) / vh, 0, 1);
+      if (s === sc.s || reduce) continue;
+      sc.s = s;
+      const idx = Math.round(s);
+      for (const bt of sc.beats) {
+        const d = s - bt.b, ad = Math.abs(d);
+        const op = ad >= 0.5 ? 0 : ad <= 0.3 ? 1 : 1 - easeIO((ad - 0.3) / 0.2);
+        if (op !== bt.op) { bt.el.style.opacity = op.toFixed(3); bt.op = op; }
+        if (op > 0 || bt.ty === null) {
+          const ty = (-d * 46).toFixed(1);
+          if (ty !== bt.ty) { bt.el.style.transform = 'translate3d(0,' + ty + 'px,0)'; bt.ty = ty; }
+        }
+      }
+      for (const wd of sc.words) {
+        const a = 1 - sstep(0.25, 0.8, Math.abs(s - wd.w));
+        if (a !== wd.a) { wd.el.style.setProperty('--a', a.toFixed(3)); wd.a = a; }
+      }
+      for (const o of sc.odos) setOdo(o, prm.se);
+      if (idx !== sc.idx) {
+        sc.idx = idx;
+        sc.beats.forEach((b) => b.el.classList.toggle('is-on', b.b === idx));
+        sc.words.forEach((w) => w.el.classList.toggle('on', w.w === idx));
+        sc.ticks.forEach((t, ti) => { t.classList.toggle('on', ti === idx); t.classList.toggle('done', ti < idx); });
+      }
+    }
+
+    // progetti: è a fuoco quello più vicino al centro dello schermo
+    const mid = y + vh * 0.5;
+    let best = -1, bestD = 1e9;
+    for (i = 0; i < projs.length; i++) {
+      const pr = projs[i], dist = Math.abs(pr.c - mid);
+      const f = reduce ? 1 : 1 - sstep(0.3, 0.95, dist / pr.h);
+      if (dist < bestD) { bestD = dist; best = i; }
+      if (f !== pr.f) { pr.el.style.setProperty('--f', f.toFixed(3)); pr.f = f; }
+    }
+    for (i = 0; i < projs.length; i++) {
+      const on = i === best && bestD < projs[i].h;
+      if (on !== projs[i].on) { projs[i].el.classList.toggle('is-on', on); projs[i].on = on; }
+    }
+    let ps = 0;
+    if (projs.length > 1) {
+      if (mid <= projs[0].c) ps = 0;
+      else if (mid >= projs[projs.length - 1].c) ps = projs.length - 1;
+      else for (i = 0; i < projs.length - 1; i++) if (mid < projs[i + 1].c) { ps = i + (mid - projs[i].c) / (projs[i + 1].c - projs[i].c); break; }
+    }
+    P[6].s = ps;
+    P[6].se = ps;
+    P[6].o = ps / Math.max(1, projs.length - 1);
+    if (ps !== lastPs) {
+      lastPs = ps;
+      for (i = 0; i < slides.length; i++) slides[i].style.transform = 'translate3d(0,' + ((i - ps) * 104).toFixed(2) + '%,0)';
+    }
+
+    // posizione continua tra le formazioni e progresso delle sezioni libere
+    let fT = 0;
+    for (i = 0; i < blocks.length; i++) {
+      const b = blocks[i];
+      if (i > 0 && b.form !== blocks[i - 1].form) {
+        const bt2 = Math.min(b.top, maxScroll + vh * 0.15);
+        fT += clamp((y + vh * 0.9 - bt2) / (vh * 0.75), 0, 1);
+      }
+      if (!b.scene) P[b.form].u = clamp((y + vh - b.top) / (b.h + vh), 0, 1);
+    }
+    const lastB = blocks[blocks.length - 1];
+    P[7].u = clamp((y + vh - lastB.top) / Math.max(1, maxScroll + vh - lastB.top), 0, 1);
+    P[7].o = P[7].u;
+
+    const act = Math.round(fT);
+    if (act !== activeIdx) {
+      activeIdx = act;
+      navLinks.forEach((a) => a.classList.toggle('on', +(a.getAttribute('data-i') || -1) === act));
+    }
+    progEl.style.transform = 'scaleX(' + (y / maxScroll).toFixed(4) + ')';
+    return fT;
+  }
+
+  /* ---------- ciclo ---------- */
+  let tiles: Tiles | null = null;
+  let last = performance.now(), raf = 0;
+  const scrollY = () => (lenis ? lenis.animatedScroll : window.scrollY || 0);
+  function frame(now: number) {
+    const dt = Math.min((now - last) / 1000, 0.05);
+    last = now;
+    lenis?.raf(now);
+    const y = scrollY();
+    const fT = updateDom(y);
+    tiles?.render(dt, fT, y);
+    raf = requestAnimationFrame(frame);
+  }
+  const run = () => { if (!raf) { last = performance.now(); raf = requestAnimationFrame(frame); } };
+  const stop = () => { if (raf) { cancelAnimationFrame(raf); raf = 0; } };
+  function relayout() { measure(); tiles?.layout(); }
+  window.addEventListener('resize', relayout);
+  if ('ResizeObserver' in window) new ResizeObserver(relayout).observe(document.body);
+  document.fonts?.ready.then(relayout);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) stop(); else run(); });
+  relayout();
+  updateDom(window.scrollY || 0);
+  run();
+
+  /* ---------- tessere 3D: Three.js si scarica a parte, quando il browser ha finito il lavoro urgente ---------- */
+  const canvas = document.getElementById('scene') as HTMLCanvasElement | null;
+  if (canvas) {
+    const load = () =>
+      import('./tiles')
+        .then(({ createTiles }) => {
+          tiles = createTiles({ canvas, P, reduce, isDark });
+          if (!tiles) return;
+          themeListeners.push(tiles.paint);
+          tiles.layout();
+        })
+        .catch(() => { /* senza WebGL la pagina resta completa, solo senza tessere */ });
+    if ('requestIdleCallback' in window) requestIdleCallback(load, { timeout: 600 });
+    else setTimeout(load, 120);
+  }
+}

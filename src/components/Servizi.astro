@@ -1,0 +1,18 @@
+---
+// 02 · Servizi: quattro battute, il numero scorre come un contatore
+import Kicker from './Kicker.astro';
+import Ticks from './Ticks.astro';
+import { services } from '../data/site';
+const nums = services.map((_, i) => String(i + 1).padStart(2, '0'));
+---
+<section class="scene" id="servizi" data-sec data-form="2" data-steps={services.length}>
+  <div class="pin"><div class="wrap grid"><div class="pane pane-r">
+    <Kicker n="02" label="Servizi" />
+    <p class="sub">Cosa posso fare per la tua azienda, dall’idea al rilascio in produzione.</p>
+    <div class="svc-num" aria-hidden="true"><span class="odo" data-odo={nums.join(',')}></span><span class="of">/ {nums[nums.length - 1]}</span></div>
+    <div class="beats">
+      {services.map((s, i) => <article class="beat" data-b={i}><h3 class="beat-t">{s.title}</h3><p class="beat-d">{s.text}</p></article>)}
+    </div>
+    <Ticks count={services.length} />
+  </div></div></div>
+</section>

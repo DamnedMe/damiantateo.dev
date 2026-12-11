@@ -1,0 +1,17 @@
+---
+// 01 · Chi sono: il manifesto, una parola per battuta
+import Kicker from './Kicker.astro';
+import { manifesto } from '../data/site';
+---
+<section class="scene" id="chi-sono" data-sec data-form="1" data-steps={manifesto.words.length}>
+  <div class="pin"><div class="wrap grid"><div class="pane pane-l">
+    <Kicker n="01" label="Chi sono" />
+    <p class="mani-pre">{manifesto.pre}</p>
+    <p class="mani">
+      {manifesto.words.map((w, i) => <span class="wd" data-w={i}>{w}</span>)}
+    </p>
+    <div class="beats mani-gloss">
+      {manifesto.gloss.map((g, i) => <p class="beat" data-b={i}>{g}</p>)}
+    </div>
+  </div></div></div>
+</section>

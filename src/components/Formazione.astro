@@ -1,0 +1,14 @@
+---
+import Kicker from './Kicker.astro';
+import { education } from '../data/site';
+---
+<section class="flow" id="formazione" data-sec data-form="4">
+  <div class="wrap grid"><div class="col">
+    <Kicker label="Formazione" rise on={false} />
+    <ul class="edu">
+      {education.map((e) => (
+        <li data-m="rise"><span class="label">{e.current && <i class="mark mark-on tick"></i>}{e.when}</span><div><h3>{e.title}</h3><p>{e.where}</p></div></li>
+      ))}
+    </ul>
+  </div></div>
+</section>

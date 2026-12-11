@@ -1,0 +1,42 @@
+---
+// 06 · Progetti: indice tipografico. È a fuoco il progetto al centro dello schermo;
+// su desktop l'anteprima resta ferma a destra e scorre come una pellicola.
+import Kicker from './Kicker.astro';
+import Icon from './Icon.astro';
+import { projects } from '../data/site';
+const markClass = { on: 'mark mark-on', off: 'mark', o: 'mark mark-o' } as const;
+---
+<section class="flow" id="progetti" data-sec data-form="6">
+  <div class="wrap grid">
+    <div class="col">
+      <Kicker n="06" label="Progetti" rise />
+      <p class="sub" data-m="rise">Lavori per clienti e prodotti miei.</p>
+      <div class="projs">
+        {projects.map((p, i) => (
+          <article class="proj">
+            <p class="proj-head"><span class="label">{String(i + 1).padStart(2, '0')}</span><span class="chip"><i class={markClass[p.status.mark]}></i>{p.status.label}</span></p>
+            <h3 class="proj-name">{p.name}</h3>
+            {p.shot && ('src' in p.shot
+              ? <figure class="proj-shot"><img src={p.shot.src} alt={p.shot.alt} width={p.shot.w} height={p.shot.h} loading="lazy" decoding="async"></figure>
+              : <figure class="proj-shot proj-shot-wide"><img class="only-dark" src={p.shot.dark} alt={p.shot.alt} width={p.shot.w} height={p.shot.h} loading="lazy" decoding="async"><img class="only-light" src={p.shot.light} alt="" width={p.shot.w} height={p.shot.h} loading="lazy" decoding="async"></figure>)}
+            <p class="proj-desc">{p.text}</p>
+            <p class="proj-tags label">{p.tags}</p>
+            <p class="proj-links">
+              {p.links.map((l) => l.kind === 'github'
+                ? <a class="ico" href={l.href} target="_blank" rel="noopener" aria-label={l.label} title="GitHub"><Icon name="github" /></a>
+                : <a class="btn btn-s" href={l.href} target="_blank" rel="noopener">{l.label}<Icon name="arrow-ne" /></a>)}
+              {p.note && <span class="label">{p.note}</span>}
+            </p>
+          </article>
+        ))}
+      </div>
+    </div>
+    <div class="pv-col" aria-hidden="true"><div class="pv-stick"><div class="pv panel"><div class="pv-in">
+      {projects.map((p) => !p.shot
+        ? <div class="pv-s pv-ph"><span class="pv-n">{p.name}</span><span class="label">{p.placeholder}</span></div>
+        : 'src' in p.shot
+          ? <div class="pv-s"><img src={p.shot.src} alt="" width={p.shot.w} height={p.shot.h} loading="lazy" decoding="async"></div>
+          : <div class="pv-s pv-wide"><img class="only-dark" src={p.shot.dark} alt="" width={p.shot.w} height={p.shot.h} loading="lazy" decoding="async"><img class="only-light" src={p.shot.light} alt="" width={p.shot.w} height={p.shot.h} loading="lazy" decoding="async"></div>)}
+    </div></div></div></div>
+  </div>
+</section>

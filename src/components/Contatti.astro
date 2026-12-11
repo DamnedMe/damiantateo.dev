@@ -1,0 +1,27 @@
+---
+// 07 · Contatti: tutte le tessere in un blocco solo
+import Kicker from './Kicker.astro';
+import Icon from './Icon.astro';
+import { site } from '../data/site';
+const year = new Date().getFullYear();
+---
+<section class="finale" id="contatti" data-sec data-form="7">
+  <div class="wrap">
+    <Kicker n="07" label="Contatti" rise />
+    <p class="fin-t" data-m="rise">Lavoriamo insieme.</p>
+    <p class="lead" data-m="rise">Hai un progetto, un prodotto da costruire o vuoi rafforzare il tuo team? Scrivimi: rispondo entro 24 ore.</p>
+    <div data-m="rise"><div class="mail panel">
+      <a class="mail-a" id="mail" href={`mailto:${site.email}`}>{site.email}</a>
+      <button class="btn btn-primary" id="copy" type="button">Copia email</button>
+    </div></div>
+    <div class="socials" data-m="rise">
+      <a class="ico" href={site.linkedin} target="_blank" rel="noopener" aria-label="LinkedIn" title="LinkedIn"><Icon name="linkedin" /></a>
+      <a class="ico" href={site.github} target="_blank" rel="noopener" aria-label="GitHub" title="GitHub"><Icon name="github" /></a>
+    </div>
+    <p class="label fin-loc" data-m="rise">{site.location}</p>
+  </div>
+  <footer><div class="wrap label">
+    <span>{site.name} · Full-Stack &amp; AI Developer · © {year}</span>
+    <span>Fatto con Astro e Three.js</span>
+  </div></footer>
+</section>

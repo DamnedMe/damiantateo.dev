@@ -1,0 +1,32 @@
+---
+import Read from './Read.astro';
+import { sectors, site, yearsOfExperience } from '../data/site';
+const years = yearsOfExperience();
+const nSectors = sectors.flat().length;
+---
+<section class="flow" id="bio" data-sec data-form="1">
+  <div class="wrap grid"><div class="col">
+    <Read class="big" text="Sono uno sviluppatore full-stack con un solido background .NET e un focus crescente sull’intelligenza artificiale dentro i prodotti software." />
+    <div class="bio">
+      <figure class="bio-photo" data-m="clip"><img data-m="par" src="/img/foto.jpg" alt={`Ritratto di ${site.name}, di profilo, con camicia bianca e giacca scura`} width="720" height="900" loading="lazy" decoding="async"></figure>
+      <div class="bio-text">
+        <p data-m="rise">Ho lavorato in team agili su prodotti complessi, occupandomi di back-end, front-end, basi dati relazionali e NoSQL, microservizi e DevOps.</p>
+        <p data-m="rise">Curo la qualità del codice, la chiarezza dell’architettura e la collaborazione con il team, perché un buon software nasce da entrambe.</p>
+      </div>
+    </div>
+  </div></div>
+  <div class="band">
+    <div class="wrap"><span class="label">Settori in cui ho lavorato</span></div>
+    {sectors.map((row, r) => (
+      <p class="band-track" data-band={r % 2 ? -1 : 1}>{row.map((s, i) => <Fragment>{i > 0 && <i></i>}<span>{s}</span></Fragment>)}</p>
+    ))}
+  </div>
+  <div class="wrap grid"><div class="col">
+    <dl class="stats">
+      <div class="stat" data-m="rise"><dd><span data-m="count" data-to={years} data-anni="n">{years}</span>+</dd><dt class="label">anni su prodotti enterprise</dt></div>
+      <div class="stat" data-m="rise"><dd><span data-m="count" data-to={nSectors}>{nSectors}</span></dd><dt class="label">settori diversi, dal banking all’energia</dt></div>
+      <div class="stat" data-m="rise"><dd><span data-m="count" data-to="3">3</span></dd><dt class="label">incarichi in consulenza, tra banking e noleggio</dt></div>
+      <div class="stat" data-m="rise"><dd>Bari</dd><dt class="label">Italia, disponibile in remoto</dt></div>
+    </dl>
+  </div></div>
+</section>

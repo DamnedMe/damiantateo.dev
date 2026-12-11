@@ -1,0 +1,27 @@
+---
+// 03 · Focus AI: il testo sta al centro dei due anelli
+import Kicker from './Kicker.astro';
+import Ticks from './Ticks.astro';
+import Read from './Read.astro';
+import { ai } from '../data/site';
+---
+<section class="scene" id="focus-ai" data-sec data-form="3" data-steps={ai.groups.length + 1}>
+  <div class="pin"><div class="wrap grid"><div class="pane pane-c">
+    <Kicker n="03" label="Focus AI" />
+    <div class="beats ai-beats">
+      <div class="beat" data-b="0">
+        <Read class="ai-t" text={ai.title} />
+        <p class="lead" style="margin-top:var(--s-5)">{ai.lead}</p>
+      </div>
+      {ai.groups.map((g, i) => (
+        <div class="beat" data-b={i + 1}>
+          <h3 class="ai-t">{g.title}</h3>
+          <div class="duo">
+            {g.items.map((it) => <div><h4>{it.h}</h4><p>{it.p}</p></div>)}
+          </div>
+        </div>
+      ))}
+    </div>
+    <Ticks count={ai.groups.length + 1} />
+  </div></div></div>
+</section>

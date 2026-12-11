@@ -1,0 +1,20 @@
+---
+// Barra compatta che compare risalendo, indice laterale a tessere e barra di avanzamento su mobile.
+import Icon from './Icon.astro';
+import { nav, dots, site } from '../data/site';
+---
+<div class="prog" id="prog" aria-hidden="true"></div>
+<div class="dock-wrap">
+  <nav class="dock panel" id="dock" aria-label="Navigazione rapida">
+    <a class="brand" href="#top"><i class="mark mark-on"></i>{site.name}</a>
+    <div class="nav">
+      {nav.map((n) => <a href={n.href} data-i={n.i}>{n.label}</a>)}
+    </div>
+    <button class="btn btn-icon js-theme" type="button" aria-label="Cambia tema chiaro o scuro"><Icon name="theme" /></button>
+    <a class="btn btn-primary btn-s" href="#contatti">Contatti</a>
+  </nav>
+</div>
+
+<nav class="dots" aria-label="Scene">
+  {dots.map((d, i) => <a href={d.href} data-i={i} aria-label={d.label} title={d.label}><i></i></a>)}
+</nav>
