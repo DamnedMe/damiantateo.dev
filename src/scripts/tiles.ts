@@ -23,7 +23,7 @@ import {
 } from 'three';
 import { absTop, clamp, easeIO, easeOut, lerp, sstep, type FormState } from './util';
 
-export type Tiles = { layout: () => void; render: (dt: number, f: number, y: number) => void; paint: (dark: boolean) => void };
+export type Tiles = { layout: () => void; render: (dt: number, f: number, y: number, veil?: number) => void; paint: (dark: boolean) => void };
 type Pose = { p: Vector3; q: Quaternion; s: number; lit: number; al: number };
 type Side = 'h' | 'r' | 'l' | 'c' | 't';
 type Form = { side: Side; q: Quaternion; k: number; dense: number; fn: (i: number, t: number, o: Pose, P: FormState) => void };
@@ -276,16 +276,72 @@ export function createTiles(opts: { canvas: HTMLCanvasElement; P: FormState[]; r
     h: { x: 0, y: 0, k: 1 }, r: { x: 0, y: 0, k: 1 }, l: { x: 0, y: 0, k: 1 }, c: { x: 0, y: 0, k: 1 }, t: { x: 0, y: 0, k: 1 },
   };
   const heroCol = document.querySelector<HTMLElement>('.hero .col');
+  // ancoraggio finale di ogni formazione: centro (in unità della scena) e scala complessiva
+  const AF = forms.map(() => ({ x: 0, y: 0, k: 1 }));
+  const AFb: { x: number; y: number; k: number }[][] = forms.map(() => []);
+  const AQ = { x: 0, y: 0, k: 1 }, AR = { x: 0, y: 0, k: 1 };
+  // ancoraggio della formazione k alla battuta corrente (continua)
+  function anchorOf(k: number, out: { x: number; y: number; k: number }) {
+    const arr = AFb[k];
+    if (arr.length < 2) { Object.assign(out, arr[0] || AF[k]); return out; }
+    const s = clamp(P[k].s, 0, arr.length - 1), i = Math.min(Math.floor(s), arr.length - 2), fr = easeIO(s - i), p0 = arr[i], p1 = arr[i + 1];
+    out.x = lerp(p0.x, p1.x, fr); out.y = lerp(p0.y, p1.y, fr); out.k = lerp(p0.k, p1.k, fr);
+    return out;
+  }
+  let mobile = false, arcK = 0.9, cw = 0, ch = 0, cpr = 0;
+
+  /* su mobile ogni formazione occupa tutto lo spazio libero sopra il testo della sua scena:
+     si misura l'ingombro reale della formazione su tutte le battute e la si adatta a quella fascia */
+  const tmpP: FormState = { s: 0, se: 0, u: 0, e: 0, o: 0 };
+  function bbox(k: number, from: number, to: number, single: boolean) {
+    let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
+    const n = 8;
+    for (let j = 0; j <= n; j++) {
+      const v = from + ((to - from) * j) / n;
+      tmpP.s = v; tmpP.se = v; tmpP.u = single ? j / n : 0; tmpP.e = 1; tmpP.o = j / n;
+      for (let i = 0; i < N; i++) {
+        evalForm(k, i, 0, A, tmpP);
+        if (A.al < 0.05) continue;
+        const r = A.s * 0.6;
+        x0 = Math.min(x0, A.p.x - r); x1 = Math.max(x1, A.p.x + r);
+        y0 = Math.min(y0, A.p.y - r); y1 = Math.max(y1, A.p.y + r);
+      }
+    }
+    return { cx: (x0 + x1) / 2, cy: (y0 + y1) / 2, w: Math.max(0.5, x1 - x0), h: Math.max(0.5, y1 - y0) };
+  }
+  // dove finisce lo spazio libero in ogni sezione: il bordo alto del testo nella scena fissata
+  function textTop(k: number, h: number): number {
+    const sec = document.querySelector<HTMLElement>('[data-sec][data-form="' + k + '"].scene');
+    if (sec) {
+      const pin = sec.querySelector<HTMLElement>('.pin'), pane = sec.querySelector<HTMLElement>('.pane');
+      if (pin && pane) return pane.getBoundingClientRect().top - pin.getBoundingClientRect().top;
+    }
+    if (k === 7) {
+      const kick = document.querySelector<HTMLElement>('#contatti .kicker');
+      if (kick) {
+        const max = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+        return clamp(absTop(kick) - max, h * 0.3, h * 0.6);
+      }
+    }
+    return h * 0.5; // sezioni libere: le tessere fanno da sfondo nella metà alta
+  }
 
   // dove sta la composizione in ogni scena: a destra, a sinistra, al centro attorno al testo, in alto. Su mobile sempre in alto.
   function layout() {
     const w = canvas.clientWidth, h = canvas.clientHeight;
     vh = window.innerHeight;
     if (!w || !h) return;
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, w < 900 ? 1.6 : 2));
-    renderer.setSize(w, h, false);
-    camera.aspect = w / h;
-    camera.updateProjectionMatrix();
+    const pr = Math.min(window.devicePixelRatio || 1, w < 900 ? 1.6 : 2);
+    // ridimensionare la tela la svuota: su mobile la barra del browser che compare e sparisce non deve costare un fotogramma
+    if (w !== cw || h !== ch || pr !== cpr) {
+      renderer.setPixelRatio(pr);
+      renderer.setSize(w, h, false);
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+      cw = w; ch = h; cpr = pr;
+    }
+    mobile = w < 900;
+    arcK = mobile ? 0.4 : 0.9;
     const viewW = VIEW_H * camera.aspect, U = h / VIEW_H;
     const set = (key: Side, cx: number, cy: number, k: number) => { const an = anchors[key]; an.x = (cx / w - 0.5) * viewW; an.y = (0.5 - cy / h) * VIEW_H; an.k = k; };
     if (w >= 900) {
@@ -308,10 +364,31 @@ export function createTiles(opts: { canvas: HTMLCanvasElement; P: FormState[]; r
       set('h', w / 2, 94 + band / 2, fitM);
       squash = clamp(band / 2 / (2.9 * 1.12 * fitM * U), 0.22, 0.6);
     }
+    forms.forEach((F, k) => { const an = anchors[F.side]; AF[k].x = an.x; AF[k].y = an.y; AF[k].k = F.k * an.k; });
+    AFb.forEach((arr, k) => { arr.length = 0; arr.push(AF[k]); });
+    if (mobile) {
+      const nProj = document.querySelectorAll('.proj').length || 4;
+      for (let k = 1; k <= LAST; k++) {
+        const sec = document.querySelector<HTMLElement>('[data-form="' + k + '"][data-steps]');
+        const steps = k === 6 ? nProj : k === 7 ? 1 : +(sec?.getAttribute('data-steps') || 1), span = steps - 1;
+        const top = 76, bot = Math.max(top + 120, textTop(k, h) + (k < 6 ? 36 : 0)), bw = w - 24, bh = bot - top;
+        const fit = (bb: ReturnType<typeof bbox>, kMax: number) => {
+          const K = Math.min(clamp(Math.min(bw / U / bb.w, bh / U / bb.h) * (k === 7 ? 0.85 : 0.95), 0.3, 1.5), kMax);
+          return { k: K, x: -K * bb.cx, y: (0.5 - (top + bot) / 2 / h) * VIEW_H - K * bb.cy };
+        };
+        // inquadratura d'insieme, poi una per battuta: la camera segue la parte della formazione che si sta muovendo
+        const all = fit(bbox(k, 0, span, steps === 1), 9);
+        Object.assign(AF[k], all);
+        const arr = AFb[k];
+        arr.length = 0;
+        if (steps === 1) arr.push(AF[k]);
+        else for (let b = 0; b < steps; b++) arr.push(fit(bbox(k, Math.max(0, b - 0.3), Math.min(span, b + 0.3), false), all.k * 1.3));
+      }
+    }
   }
   window.addEventListener('pointermove', (e) => { ptx = (e.clientX / window.innerWidth) * 2 - 1; pty = (e.clientY / window.innerHeight) * 2 - 1; }, { passive: true });
 
-  function render(dt: number, f: number, y: number) {
+  function render(dt: number, f: number, y: number, veil = 0) {
     if (!reduce) t += dt;
     if (intro < 1) intro = Math.min(1, intro + dt / 1.7);
     const io = easeOut(intro);
@@ -329,8 +406,8 @@ export function createTiles(opts: { canvas: HTMLCanvasElement; P: FormState[]; r
         const ti = easeIO(clamp(tt * (1 + STAG) - STAG * rank[i], 0, 1));
         const arc = Math.sin(Math.PI * ti);
         dummy.position.lerpVectors(A.p, B.p, ti);
-        dummy.position.x += R[i].x * arc * 0.9;
-        dummy.position.y += R[i].y * arc * 0.9;
+        dummy.position.x += R[i].x * arc * arcK;
+        dummy.position.y += R[i].y * arc * arcK;
         dummy.position.z += (R[i].z + 0.7) * arc * 0.9;
         dummy.quaternion.copy(A.q).slerp(B.q, ti);
         if (!reduce) { TQ.setFromAxisAngle(axes[i], arc * 1.5 * (R[i].u > 0.5 ? 1 : -1)); dummy.quaternion.multiply(TQ); }
@@ -350,11 +427,12 @@ export function createTiles(opts: { canvas: HTMLCanvasElement; P: FormState[]; r
     mesh.instanceMatrix.needsUpdate = true;
     litAttr.needsUpdate = true;
     alphaAttr.needsUpdate = true;
-    const Aa = anchors[forms[a].side], Ab = anchors[forms[b].side];
+    const Aa = anchorOf(a, AQ), Ab = anchorOf(b, AR);
     group.position.set(lerp(Aa.x, Ab.x, te), lerp(Aa.y, Ab.y, te), 0);
-    group.scale.setScalar(lerp(forms[a].k * Aa.k, forms[b].k * Ab.k, te) * (0.6 + 0.4 * io));
+    group.scale.setScalar(lerp(Aa.k, Ab.k, te) * (0.6 + 0.4 * io));
     uniforms.uDense.value = lerp(forms[a].dense, forms[b].dense, te);
-    uniforms.uOpacity.value = io;
+    // su mobile, quando il testo di una sezione libera passa sopra le tessere, queste si fanno da parte senza sparire
+    uniforms.uOpacity.value = io * (1 - 0.66 * veil);
     px += (ptx - px) * 0.05;
     py += (pty - py) * 0.05;
     // orbita: la composizione ruota di qualche grado mentre si attraversa la scena

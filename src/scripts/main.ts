@@ -138,12 +138,22 @@ export function start() {
   const P: FormState[] = [];
   for (let i = 0; i < NFORMS; i++) P.push({ s: 0, se: 0, u: 0, e: 0, o: 0 });
 
+  // touch: nessuna rotella da ammorbidire, ma la stessa regia deve scorrere morbida come su desktop
+  const touch = !reduce && window.matchMedia('(hover: none) and (pointer: coarse)').matches;
+  const flows: { el: HTMLElement; top: number; h: number }[] = blocks.filter((b) => b.el.classList.contains('flow'));
+  // i contatti diventano testo da leggere dal titolo in giù: lì le tessere si attenuano come nelle sezioni libere
+  const finK = document.querySelector<HTMLElement>('#contatti .kicker');
+  const finV = finK ? { el: finK, top: 0, h: 1e6 } : null;
+  if (finV) flows.push(finV);
   let vh = 1, vw = 1, maxScroll = 1;
   function measure() {
-    vh = window.innerHeight;
-    vw = window.innerWidth;
+    const iw = window.innerWidth, ih = window.innerHeight;
+    // su telefono la barra del browser cambia l'altezza a metà scroll: le battute non devono saltare per questo
+    if (!touch || iw !== vw || Math.abs(ih - vh) > 160) vh = ih;
+    vw = iw;
     maxScroll = Math.max(1, document.documentElement.scrollHeight - vh);
     blocks.forEach((b) => { b.top = absTop(b.el); b.h = b.el.offsetHeight; });
+    if (finV) finV.top = absTop(finV.el);
     scenes.forEach((sc) => { sc.top = absTop(sc.el); sc.range = Math.max(1, sc.el.offsetHeight - sc.pin.offsetHeight); });
     items.forEach((it) => { it.top = absTop(it.el); it.h = it.el.offsetHeight; });
     projs.forEach((p) => { p.h = p.el.offsetHeight; p.c = absTop(p.el) + p.h / 2; });
@@ -302,20 +312,39 @@ export function start() {
       navLinks.forEach((a) => a.classList.toggle('on', +(a.getAttribute('data-i') || -1) === act));
     }
     progEl.style.transform = 'scaleX(' + (y / maxScroll).toFixed(4) + ')';
+
+    // mobile: quanto della fascia delle tessere è coperta dal testo di una sezione libera
+    veil = 0;
+    if (vw < 900) {
+      const a0 = y + vh * 0.08, a1 = y + vh * 0.55;
+      for (i = 0; i < flows.length; i++) {
+        const b = flows[i], ov = Math.min(a1, b.top + b.h) - Math.max(a0, b.top);
+        if (ov > 0) veil = Math.max(veil, ov / (a1 - a0));
+      }
+      veil = sstep(0, 1, veil);
+    }
     return fT;
   }
+  let veil = 0;
 
   /* ---------- ciclo ---------- */
   let tiles: Tiles | null = null;
   let last = performance.now(), raf = 0;
   const scrollY = () => (lenis ? lenis.animatedScroll : window.scrollY || 0);
+  let ys = -1;
   function frame(now: number) {
     const dt = Math.min((now - last) / 1000, 0.05);
     last = now;
     lenis?.raf(now);
-    const y = scrollY();
+    let y = scrollY();
+    if (touch) {
+      // il dito sposta la pagina; la regia la insegue con una molla corta, come fa Lenis con la rotella
+      ys = ys < 0 ? y : ys + (y - ys) * (1 - Math.exp(-dt * 8));
+      if (Math.abs(y - ys) < 0.1) ys = y;
+      y = ys;
+    }
     const fT = updateDom(y);
-    tiles?.render(dt, fT, y);
+    tiles?.render(dt, fT, y, veil);
     raf = requestAnimationFrame(frame);
   }
   const run = () => { if (!raf) { last = performance.now(); raf = requestAnimationFrame(frame); } };

@@ -239,7 +239,8 @@ main{position:relative;z-index:2;overflow-x:clip}
 .beat-meta{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s-2) var(--s-3);margin-bottom:var(--s-3)}
 .job .beat-d{font-size:var(--fs-2);max-width:46ch;margin-top:var(--s-3)}
 .beat-tags{margin-top:var(--s-4);color:var(--faint)}
-@media (max-width:899px){ .job .beat-d{font-size:var(--fs-1)} #percorso .sub{display:none} }
+/* su mobile le scene fissate tengono solo il protagonista e la battuta: lo spazio sopra resta alle tessere */
+@media (max-width:899px){ .job .beat-d{font-size:var(--fs-1)} .pin .sub,.techs-note{display:none} }
 @media (max-width:899px) and (max-height:720px){ .beat-tags,.pin .sub{display:none} }
 
 /* 05 · stack */
@@ -255,13 +256,7 @@ main{position:relative;z-index:2;overflow-x:clip}
 /* ---------- sezioni a scorrimento libero ---------- */
 .flow{position:relative;padding:var(--s-9) 0}
 @media (min-width:900px){ .flow{padding:18svh 0} }
-@media (max-width:899px){
-  /* su mobile le sezioni di lettura sono fogli opachi che passano sopra le tessere */
-  .flow{background:var(--bg)}
-  .flow::before,.flow::after{content:"";position:absolute;left:0;right:0;height:56px;pointer-events:none}
-  .flow::before{bottom:100%;background:linear-gradient(to bottom,transparent,var(--bg))}
-  .flow::after{top:100%;background:linear-gradient(to top,transparent,var(--bg))}
-}
+/* su mobile le sezioni di lettura passano sopra le tessere, che si attenuano (vedi veil in main.ts) */
 .js [data-m="rise"]{opacity:var(--p,1);transform:translate3d(0,calc((1 - var(--p,1)) * 44px),0)}
 .read .w{display:inline-block;--q:clamp(0,calc((var(--p,1) * (var(--n,1) + 4) - var(--i,0)) / 4),1);opacity:clamp(.14,var(--q),1);transform:translate3d(0,calc((1 - var(--q)) * .3em),0)}
 
