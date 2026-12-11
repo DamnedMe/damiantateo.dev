@@ -23,7 +23,8 @@ import {
 } from 'three';
 import { absTop, clamp, easeIO, easeOut, lerp, sstep, type FormState } from './util';
 
-export type Tiles = { layout: () => void; render: (dt: number, f: number, y: number, veil?: number) => void; paint: (dark: boolean) => void };
+export type Tok = (k: number, out: { x: number; y: number; size: number }) => boolean;
+export type Tiles = { layout: () => void; render: (dt: number, f: number, y: number, veil?: number, tok?: Tok) => void; paint: (dark: boolean) => void };
 type Pose = { p: Vector3; q: Quaternion; s: number; lit: number; al: number };
 type Side = 'h' | 'r' | 'l' | 'c' | 't';
 type Form = { side: Side; q: Quaternion; k: number; dense: number; fn: (i: number, t: number, o: Pose, P: FormState) => void };
@@ -388,7 +389,11 @@ export function createTiles(opts: { canvas: HTMLCanvasElement; P: FormState[]; r
   }
   window.addEventListener('pointermove', (e) => { ptx = (e.clientX / window.innerWidth) * 2 - 1; pty = (e.clientY / window.innerHeight) * 2 - 1; }, { passive: true });
 
-  function render(dt: number, f: number, y: number, veil = 0) {
+  /* mobile: la tessera colorata lascia la formazione e si aggancia al testo attivo (parola, anno, nome del progetto).
+     tok(k, out) dà il punto sullo schermo, in px, per la formazione k alla battuta corrente. */
+  const TA = { x: 0, y: 0, size: 0 }, TB = { x: 0, y: 0, size: 0 }, TV = new Vector3(), GQ = new Quaternion(), DQ = new Quaternion();
+  let dock = 0;
+  function render(dt: number, f: number, y: number, veil = 0, tok?: Tok) {
     if (!reduce) t += dt;
     if (intro < 1) intro = Math.min(1, intro + dt / 1.7);
     const io = easeOut(intro);
@@ -398,6 +403,34 @@ export function createTiles(opts: { canvas: HTMLCanvasElement; P: FormState[]; r
     tilt += (clamp(vel, -2.4, 2.4) - tilt) * (1 - Math.exp(-dt * 9));
     if (reduce) tilt = 0;
     const a = clamp(Math.floor(f), 0, LAST), b = Math.min(a + 1, LAST), tt = clamp(f - a, 0, 1), te = easeIO(tt);
+
+    const Aa = anchorOf(a, AQ), Ab = anchorOf(b, AR);
+    const gk = lerp(Aa.k, Ab.k, te) * (0.6 + 0.4 * io);
+    group.position.set(lerp(Aa.x, Ab.x, te), lerp(Aa.y, Ab.y, te), 0);
+    group.scale.setScalar(gk);
+    uniforms.uDense.value = lerp(forms[a].dense, forms[b].dense, te);
+    uniforms.uOpacity.value = io;
+    px += (ptx - px) * 0.05;
+    py += (pty - py) * 0.05;
+    // orbita: la composizione ruota di qualche grado mentre si attraversa la scena
+    const orbit = (lerp(P[a].o, P[b].o, te) - 0.5) * 0.5;
+    group.rotation.set(py * 0.12 + tilt * 0.07 + (reduce ? 0 : Math.sin(t * 0.31) * 0.03), px * 0.2 + orbit + (reduce ? 0 : Math.sin(t * 0.23) * 0.06), 0);
+    group.updateMatrixWorld();
+
+    // dove va la tessera colorata su mobile: tra due formazioni passa da un testo all'altro
+    let want = 0;
+    if (mobile && tok && !reduce) {
+      const ha = a > 0 && tok(a, TA), hb = b === a ? ha : b > 0 && tok(b, TB);
+      if (b === a) Object.assign(TB, TA);
+      if (ha && hb) { TA.x = lerp(TA.x, TB.x, te); TA.y = lerp(TA.y, TB.y, te); TA.size = lerp(TA.size, TB.size, te); want = 1; }
+      else if (ha) want = 1 - te;
+      else if (hb) { Object.assign(TA, TB); want = te; }
+    }
+    dock += (want - dock) * (1 - Math.exp(-dt * 10));
+    if (Math.abs(want - dock) < 0.002) dock = want;
+    // su mobile, quando il testo di una sezione libera passa sopra le tessere, queste si fanno da parte senza sparire
+    const dim = 1 - 0.66 * veil;
+
     for (let i = 0; i < N; i++) {
       evalForm(a, i, t, A, P[a]);
       let lit = A.lit, al = A.al;
@@ -419,6 +452,19 @@ export function createTiles(opts: { canvas: HTMLCanvasElement; P: FormState[]; r
         dummy.quaternion.copy(A.q);
         dummy.scale.setScalar(A.s);
       }
+      if (i === TOK && dock > 0) {
+        // dal punto sullo schermo al piano della scena, poi dentro il gruppo
+                TV.set((TA.x / ch - 0.5 * cw / ch) * VIEW_H, (0.5 - TA.y / ch) * VIEW_H, 0);
+        group.worldToLocal(TV);
+        dummy.position.lerp(TV, dock);
+        dummy.scale.setScalar(lerp(dummy.scale.x, (TA.size / ch) * VIEW_H / Math.max(0.01, gk), dock));
+        // di tre quarti, e gira su sé stessa al cambio di battuta
+        E.set(-0.38, 0.55 + Math.sin(t * 0.9) * 0.08 + (P[a].se % 1) * Math.PI, 0.1);
+        DQ.setFromEuler(E);
+        GQ.copy(group.quaternion).invert().multiply(DQ);
+        dummy.quaternion.slerp(GQ, dock);
+        al = lerp(al * dim, 1, dock);
+      } else al *= dim;
       lits[i] = lit;
       alphas[i] = al;
       dummy.updateMatrix();
@@ -427,17 +473,6 @@ export function createTiles(opts: { canvas: HTMLCanvasElement; P: FormState[]; r
     mesh.instanceMatrix.needsUpdate = true;
     litAttr.needsUpdate = true;
     alphaAttr.needsUpdate = true;
-    const Aa = anchorOf(a, AQ), Ab = anchorOf(b, AR);
-    group.position.set(lerp(Aa.x, Ab.x, te), lerp(Aa.y, Ab.y, te), 0);
-    group.scale.setScalar(lerp(Aa.k, Ab.k, te) * (0.6 + 0.4 * io));
-    uniforms.uDense.value = lerp(forms[a].dense, forms[b].dense, te);
-    // su mobile, quando il testo di una sezione libera passa sopra le tessere, queste si fanno da parte senza sparire
-    uniforms.uOpacity.value = io * (1 - 0.66 * veil);
-    px += (ptx - px) * 0.05;
-    py += (pty - py) * 0.05;
-    // orbita: la composizione ruota di qualche grado mentre si attraversa la scena
-    const orbit = (lerp(P[a].o, P[b].o, te) - 0.5) * 0.5;
-    group.rotation.set(py * 0.12 + tilt * 0.07 + (reduce ? 0 : Math.sin(t * 0.31) * 0.03), px * 0.2 + orbit + (reduce ? 0 : Math.sin(t * 0.23) * 0.06), 0);
     renderer.render(scene, camera);
   }
 

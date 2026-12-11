@@ -4,9 +4,9 @@
  * Le scene fissate avanzano a battute; le tessere 3D (tiles.ts) arrivano dopo il primo disegno.
  */
 import Lenis from 'lenis';
-import { $$, absTop, clamp, easeIO, easeOut, plate, sstep, type FormState } from './util';
+import { $$, absTop, clamp, easeIO, easeOut, lerp, plate, sstep, type FormState } from './util';
 import { site } from '../data/site';
-import type { Tiles } from './tiles';
+import type { Tiles, Tok } from './tiles';
 
 const HOLD = 0.35;
 const NFORMS = 8;
@@ -161,6 +161,67 @@ export function start() {
     const pv = document.querySelector<HTMLElement>('.pv');
     if (pv && pv.offsetHeight) root.style.setProperty('--pv-top', Math.round(vh / 2 + 25 - pv.offsetHeight / 2) + 'px');
   }
+
+  /* ---------- mobile: i punti del testo a cui si aggancia la tessera colorata, uno per battuta ----------
+     Si misurano a riposo (parola attiva già allargata, nessuna traslazione) e restano validi: nelle scene fissate
+     il testo non si muove dentro la pin, nelle sezioni libere scorre con la pagina. */
+  type Tgt = { sc: Scene | null; x: number; y: number; size: number; hop: boolean };
+  const tgts: Tgt[][] = [];
+  const DOCK_GAP = 10;
+  function measureTargets() {
+    tgts.length = 0;
+    if (vw >= 900 || reduce) return;
+    root.classList.add('measuring');
+    const forced = [...$$('.wd'), ...$$('.proj')];
+    forced.forEach((e) => e.classList.add('on-m'));
+    const sceneOf = (k: number) => scenes.find((sc) => sc.form === k) || null;
+    // fine dell'ultima riga di un testo: la tessera ci si appoggia accanto, alta quanto le maiuscole
+    const lineEnd = (el: Element | null, sc: Scene | null, k = 0.62): Tgt | null => {
+      if (!el) return null;
+      const r = document.createRange();
+      r.selectNodeContents(el);
+      const rs = r.getClientRects(), last = rs[rs.length - 1];
+      if (!last) return null;
+      const fs = parseFloat(getComputedStyle(el).fontSize) || 40, size = Math.min(56, Math.max(22, fs * k));
+      const base = sc ? sc.pin.getBoundingClientRect().top : -window.scrollY;
+      return { sc, x: Math.min(vw - 14 - size / 2, last.right + DOCK_GAP + size / 2), y: last.top + last.height * 0.52 - base, size, hop: false };
+    };
+    const push = (k: number, t: Tgt | null) => { if (t) (tgts[k] = tgts[k] || []).push(t); };
+    const man = sceneOf(1);
+    if (man) $$('.wd', man.el).forEach((w) => push(1, lineEnd(w, man)));
+    const svc = sceneOf(2), of = svc?.el.querySelector('.svc-num .of'), num = svc?.el.querySelector('.svc-num .odo');
+    if (svc && of && num) {
+      const r = of.getBoundingClientRect(), n = num.getBoundingClientRect(), size = 30, top = svc.pin.getBoundingClientRect().top;
+      for (let i = 0; i < svc.steps; i++) push(2, { sc: svc, x: r.left + size / 2 + 2, y: n.top + n.height * 0.2 - top, size, hop: true });
+    }
+    const ai = sceneOf(3);
+    if (ai) $$('.beat > .ai-t', ai.el).forEach((h) => push(3, lineEnd(h, ai, 0.66)));
+    const pc = sceneOf(4), yr = pc?.el.querySelector('.yr');
+    if (pc && yr) {
+      const r = yr.getBoundingClientRect(), fs = parseFloat(getComputedStyle(yr).fontSize), size = 22, top = r.top - pc.pin.getBoundingClientRect().top;
+      // l'anno sale con il percorso: la tessera cammina sopra le cifre, un passo per lavoro
+      for (let i = 0; i < pc.steps; i++) push(4, { sc: pc, x: r.left + size / 2 + (i / Math.max(1, pc.steps - 1)) * (r.width - size), y: top + fs * 0.12 - size * 0.55, size, hop: true });
+    }
+    const st = sceneOf(5);
+    if (st) for (let i = 0; i < st.steps; i++) push(5, lineEnd(st.el.querySelector('.wd[data-w="' + i + '"]'), st, 0.6));
+    $$('.proj-name').forEach((n) => push(6, lineEnd(n, null, 0.5)));
+    push(7, lineEnd(document.querySelector('.fin-t'), null, 0.5));
+    forced.forEach((e) => e.classList.toggle('on-m', false));
+    root.classList.toggle('measuring', false);
+  }
+  let rawY = 0;
+  const tok: Tok = (k, out) => {
+    const arr = tgts[k];
+    if (!arr || !arr.length) return false;
+    const se = clamp(P[k].se, 0, arr.length - 1), i = Math.min(Math.floor(se), arr.length - 1), j = Math.min(i + 1, arr.length - 1), fr = easeIO(se - i);
+    const p0 = arr[i], p1 = arr[j], sc = p0.sc;
+    // posizione della pin: ferma in cima mentre la scena scorre, altrimenti segue la pagina
+    const base = sc ? (sc.top - rawY > 0 ? sc.top - rawY : Math.min(0, sc.top + sc.range - rawY)) : -rawY;
+    out.x = lerp(p0.x, p1.x, fr);
+    out.y = base + lerp(p0.y, p1.y, fr) - (p0.hop ? Math.sin(Math.PI * fr) * p0.size * 1.4 : 0);
+    out.size = lerp(p0.size, p1.size, fr);
+    return out.y > -80 && out.y < vh + 80;
+  };
 
   /* ---------- ancore ---------- */
   function goTo(el: HTMLElement) {
@@ -337,6 +398,7 @@ export function start() {
     last = now;
     lenis?.raf(now);
     let y = scrollY();
+    rawY = y;
     if (touch) {
       // il dito sposta la pagina; la regia la insegue con una molla corta, come fa Lenis con la rotella
       ys = ys < 0 ? y : ys + (y - ys) * (1 - Math.exp(-dt * 8));
@@ -344,12 +406,12 @@ export function start() {
       y = ys;
     }
     const fT = updateDom(y);
-    tiles?.render(dt, fT, y, veil);
+    tiles?.render(dt, fT, y, veil, tok);
     raf = requestAnimationFrame(frame);
   }
   const run = () => { if (!raf) { last = performance.now(); raf = requestAnimationFrame(frame); } };
   const stop = () => { if (raf) { cancelAnimationFrame(raf); raf = 0; } };
-  function relayout() { measure(); tiles?.layout(); }
+  function relayout() { measure(); measureTargets(); tiles?.layout(); }
   window.addEventListener('resize', relayout);
   if ('ResizeObserver' in window) new ResizeObserver(relayout).observe(document.body);
   document.fonts?.ready.then(relayout);
