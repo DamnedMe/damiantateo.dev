@@ -128,6 +128,8 @@ export function start() {
   });
   const items: Item[] = $$('[data-m]').map((el) => ({ el, kind: el.getAttribute('data-m') || 'rise', top: 0, h: 0, last: null, to: +(el.getAttribute('data-to') || 0) }));
   const projs: Proj[] = $$('.proj').map((el) => ({ el, c: 0, h: 1, f: -1, on: false }));
+  // posti del tamburo delle tessere: ogni titolo di gruppo ha il suo pannello (vuoto), poi uno per progetto
+  const slots: { el: HTMLElement; c: number }[] = $$('.proj-group, .proj').map((el) => ({ el, c: 0 }));
   const bands: Band[] = $$('.band-track').map((el) => ({ el, dir: +(el.getAttribute('data-band') || 1), top: 0, w: 0, last: null }));
   const cvRows: CvRow[] = $$('.cv-list li').map((el) => ({ el, c: 0, on: false }));
   let cvHover = -1, cvS = 0, cvT = -1, cvPickY = -1;
@@ -176,6 +178,7 @@ export function start() {
     scenes.forEach((sc) => { sc.top = absTop(sc.el); sc.range = Math.max(1, sc.el.offsetHeight - sc.pin.offsetHeight); });
     items.forEach((it) => { it.top = absTop(it.el); it.h = it.el.offsetHeight; });
     projs.forEach((p) => { p.h = p.el.offsetHeight; p.c = absTop(p.el) + p.h / 2; });
+    slots.forEach((p) => { p.c = absTop(p.el) + p.el.offsetHeight / 2; });
     cvRows.forEach((r) => { r.c = absTop(r.el) + r.el.offsetHeight / 2; });
     bands.forEach((b) => { b.top = absTop(b.el.parentElement); b.w = b.el.offsetWidth; b.last = null; });
     const pv = document.querySelector<HTMLElement>('.pv');
@@ -224,7 +227,7 @@ export function start() {
     }
     const st = sceneOf(5);
     if (st) for (let i = 0; i < st.steps; i++) push(5, lineEnd(st.el.querySelector('.wd[data-w="' + i + '"]'), st, 0.6));
-    $$('.proj-name').forEach((n) => push(6, lineEnd(n, null, 0.5)));
+    slots.forEach((sl) => push(6, lineEnd(sl.el.querySelector('.proj-name, .proj-group-t span:last-child'), null, 0.5)));
     cvRows.forEach((r) => push(CVF, lineEnd(r.el.querySelector('h3'), null, 0.8)));
     push(NFORMS - 1, lineEnd(document.querySelector('.fin-t'), null, 0.5));
     forced.forEach((e) => e.classList.toggle('on-m', false));
@@ -412,9 +415,17 @@ export function start() {
       else if (mid >= projs[projs.length - 1].c) ps = projs.length - 1;
       else for (i = 0; i < projs.length - 1; i++) if (mid < projs[i + 1].c) { ps = i + (mid - projs[i].c) / (projs[i + 1].c - projs[i].c); break; }
     }
-    P[6].s = ps;
-    P[6].se = ps;
-    P[6].o = ps / Math.max(1, projs.length - 1);
+    // il tamburo conta anche i titoli dei gruppi: sul titolo è a fuoco un pannello vuoto, poi ruota sul progetto
+    let ds = 0;
+    const ns = slots.length;
+    if (ns > 1) {
+      if (mid <= slots[0].c) ds = 0;
+      else if (mid >= slots[ns - 1].c) ds = ns - 1;
+      else for (i = 0; i < ns - 1; i++) if (mid < slots[i + 1].c) { ds = i + (mid - slots[i].c) / (slots[i + 1].c - slots[i].c); break; }
+    }
+    P[6].s = ds;
+    P[6].se = ds;
+    P[6].o = ds / Math.max(1, ns - 1);
     if (ps !== lastPs) {
       lastPs = ps;
       for (i = 0; i < slides.length; i++) slides[i].style.transform = 'translate3d(0,' + ((i - ps) * 104).toFixed(2) + '%,0)';
