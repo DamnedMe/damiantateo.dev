@@ -3,6 +3,8 @@
 // In cima alla pagina dice "Portfolio" (il nome c'è già, grande, nella hero); main.ts lo aggiorna con lo scroll.
 import { getContent } from '../data/i18n';
 const { dots, ui } = getContent(Astro.currentLocale);
-const labels = [...dots.map((d, i) => (i === 0 ? ui.brandTop : `${String(i).padStart(2, '0')}|${d.label}`)), ui.cv.brand];
+// il Curriculum ha il suo punto ma non un numero: i contatti restano la sezione 07
+let n = 0;
+const labels = dots.map((d, i) => (i === 0 ? ui.brandTop : d.href === '#cv' ? ui.cv.brand : `${String(++n).padStart(2, '0')}|${d.label}`));
 ---
 <a class="brand" href="#top" aria-label={ui.backToTop} data-labels={labels.join(',')}><i class="mark mark-on"></i><span class="brand-t" aria-hidden="true"><span class="brand-s">{ui.brandTop}</span></span></a>

@@ -31,6 +31,7 @@ export const dots: typeof it.dots = [
   { href: '#percorso', label: 'Experience' },
   { href: '#stack', label: 'Stack' },
   { href: '#progetti', label: 'Projects' },
+  { href: '#cv', label: 'Résumé' },
   { href: '#contatti', label: 'Contact' },
 ];
 

@@ -42,6 +42,7 @@ export function createTiles(opts: { canvas: HTMLCanvasElement; P: FormState[]; r
     return null;
   }
   const NP = document.querySelectorAll('.proj').length || 4;
+  const NCV = document.querySelectorAll('.cv-list li').length || 3;
   const N0 = 48, N = 49, TOK = 48, FOV = 35, CAMZ = 12, TAU = 6.2832;
   const VIEW_H = 2 * Math.tan((FOV * Math.PI) / 360) * CAMZ;
   const camera = new PerspectiveCamera(FOV, 1, 0.1, 60);
@@ -153,11 +154,11 @@ export function createTiles(opts: { canvas: HTMLCanvasElement; P: FormState[]; r
   }
   paint(isDark());
 
-  /* --- le otto formazioni: fn(i,t,o,P). P.s è la battuta (continua), P.se la battuta con pausa, P.u il progresso della sezione.
+  /* --- le nove formazioni: fn(i,t,o,P). P.s è la battuta (continua), P.se la battuta con pausa, P.u il progresso della sezione.
          i === TOK è la tessera colorata: in ogni formazione va dove sta il contenuto attivo. --- */
   const Q = (x: number, y: number, z: number) => new Quaternion().setFromEuler(new Euler(x, y, z));
   const FLAT = Q(-Math.PI / 2, 0, 0), IDENT = new Quaternion(), E = new Euler(), TQ = new Quaternion();
-  const XAX = new Vector3(1, 0, 0), YAX = new Vector3(0, 1, 0);
+  const XAX = new Vector3(1, 0, 0), YAX = new Vector3(0, 1, 0), ZAX = new Vector3(0, 0, 1);
   const MX = [-1.12, 1.12, -1.12, 1.12], MZ = [-1.12, -1.12, 1.12, 1.12];
   const TC = 4, TR = 2;
   let squash = 1;
@@ -254,7 +255,32 @@ export function createTiles(opts: { canvas: HTMLCanvasElement; P: FormState[]; r
       o.p.y += -Math.sin(th) * R1; o.p.z += Math.cos(th) * R1 - R1 + act * 0.5;
       o.s = 0.48; o.lit = act * 0.5; o.al = (0.3 + 0.7 * act) * sstep(1.7, 1.0, Math.abs(th)) * wrap;
     } },
-    // 7 · contatti: una fisarmonica che si chiude in un blocco solo, con la tessera colorata sul fronte
+    // 7 · curriculum: tre fogli in mano come un ventaglio. Entrando nella sezione si scrivono riga per riga e il mazzo si apre;
+    //     il foglio del formato a fuoco esce dal ventaglio e si accende, con la tessera colorata nell'angolo come un timbro.
+    //     A ogni download (P.e, da 1 a 0) il foglio dà un colpo e la tessera cade e torna su.
+    { side: 'r', q: Q(0.08, -0.26, 0), k: 1.15, dense: 1, fn(i, t, o, P) {
+      const s = clamp(P.s, 0, NCV - 1), u = P.u, mid = (NCV - 1) / 2, PIV = 2.6, FAN = 0.34;
+      const open = sstep(0.18, 0.46, u), dl = Math.sin(Math.PI * clamp(1 - P.e, 0, 1));
+      if (i === TOK) {
+        const fr = s - Math.floor(s), hop = Math.sin(Math.PI * fr), on = sstep(0.3, 0.46, u), th = -(s - mid) * FAN * open;
+        const r = PIV + 0.42 - 1.08 + hop * 0.35 - dl * 0.5 + (1 - on) * 0.45 + Math.sin(t * 1.3) * 0.03, x = 0.94;
+        o.p.set(x * Math.cos(th) - r * Math.sin(th), x * Math.sin(th) + r * Math.cos(th) - PIV, 0.8 + hop * 0.4);
+        o.q.setFromAxisAngle(ZAX, th); TQ.setFromAxisAngle(YAX, (s + dl) * Math.PI); o.q.multiply(TQ);
+        o.s = 0.46; o.lit = 0; o.al = 1; return;
+      }
+      const j = Math.floor(i / 16), m = i % 16, col = m % 4, row = Math.floor(m / 4);
+      if (j >= NCV) { o.p.set(0, 0, -1.2); o.q.copy(IDENT); o.s = 0.3; o.lit = 0; o.al = 0; return; }
+      const act = 1 - Math.min(Math.abs(j - s), 1), th = -(j - mid) * FAN * open, sc = 0.9 + 0.1 * act;
+      const wr = sstep(0.08 + row * 0.07, 0.2 + row * 0.07, u); // la riga è già scritta?
+      const x = (col - 1.5) * 0.43 * sc, r = ((1.5 - row) * 0.54 - (1 - wr) * 0.34) * sc + PIV + act * (0.42 - dl * 0.14) + Math.sin(t * 0.7 + j * 1.9) * 0.02;
+      o.p.set(x * Math.cos(th) - r * Math.sin(th), x * Math.sin(th) + r * Math.cos(th) - PIV, act * 0.5 - (1 - act) * 0.1 * Math.abs(j - mid) + j * 0.05);
+      o.q.setFromAxisAngle(ZAX, th);
+      o.s = 0.41 * sc * (0.55 + 0.45 * wr);
+      // la prima riga è l'intestazione del foglio: resta un po' più accesa. Al download una luce scorre dall'alto in basso.
+      o.lit = act * (row === 0 ? 0.8 : 0.28) + act * (P.e > 0 ? 0.9 * sstep(0.5, 0, Math.abs(row / 3 - (1 - P.e) * 1.4)) : 0);
+      o.al = wr * (0.42 + 0.58 * act);
+    } },
+    // 8 · contatti: una fisarmonica che si chiude in un blocco solo, con la tessera colorata sul fronte
     { side: 't', q: Q(0.3, 0.66, 0), k: 1, dense: 0.3, fn(i, _t, o, P) {
       const close = sstep(0, 0.9, P.u), gap = 0.046 + (1 - close) * 0.05;
       if (i === TOK) {
@@ -304,7 +330,7 @@ export function createTiles(opts: { canvas: HTMLCanvasElement; P: FormState[]; r
     const n = 8;
     for (let j = 0; j <= n; j++) {
       const v = from + ((to - from) * j) / n;
-      tmpP.s = v; tmpP.se = v; tmpP.u = single ? j / n : 0; tmpP.e = 1; tmpP.o = j / n;
+      tmpP.s = v; tmpP.se = v; tmpP.u = single ? j / n : 1; tmpP.e = 1; tmpP.o = j / n;
       for (let i = 0; i < N; i++) {
         evalForm(k, i, 0, A, tmpP);
         if (A.al < 0.05) continue;
@@ -322,7 +348,7 @@ export function createTiles(opts: { canvas: HTMLCanvasElement; P: FormState[]; r
       const pin = sec.querySelector<HTMLElement>('.pin'), pane = sec.querySelector<HTMLElement>('.pane');
       if (pin && pane) return pane.getBoundingClientRect().top - pin.getBoundingClientRect().top;
     }
-    if (k === 7) {
+    if (k === LAST) {
       const kick = document.querySelector<HTMLElement>('#contatti .kicker');
       if (kick) {
         const max = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
@@ -376,10 +402,10 @@ export function createTiles(opts: { canvas: HTMLCanvasElement; P: FormState[]; r
       const nProj = document.querySelectorAll('.proj').length || 4;
       for (let k = 1; k <= LAST; k++) {
         const sec = document.querySelector<HTMLElement>('[data-form="' + k + '"][data-steps]');
-        const steps = k === 6 ? nProj : k === 7 ? 1 : +(sec?.getAttribute('data-steps') || 1), span = steps - 1;
+        const steps = k === 6 ? nProj : k === 7 ? NCV : k === LAST ? 1 : +(sec?.getAttribute('data-steps') || 1), span = steps - 1;
         const top = 76, bot = Math.max(top + 120, textTop(k, h) + (k < 6 ? 36 : 0)), bw = w - 24, bh = bot - top;
         const fit = (bb: ReturnType<typeof bbox>, kMax: number) => {
-          const K = Math.min(clamp(Math.min(bw / U / bb.w, bh / U / bb.h) * (k === 7 ? 0.85 : 0.95), 0.3, 1.5), kMax);
+          const K = Math.min(clamp(Math.min(bw / U / bb.w, bh / U / bb.h) * (k === LAST ? 0.85 : 0.95), 0.3, 1.5), kMax);
           return { k: K, x: -K * bb.cx, y: (0.5 - (top + bot) / 2 / h) * VIEW_H - K * bb.cy };
         };
         // inquadratura d'insieme, poi una per battuta: la camera segue la parte della formazione che si sta muovendo

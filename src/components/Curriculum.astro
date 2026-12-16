@@ -1,5 +1,5 @@
 ---
-// Curriculum: i CV da scaricare, tre formati in due lingue. Stessa forma delle tessere dei contatti (7), prima del finale.
+// Curriculum: i CV da scaricare, tre formati in due lingue. Formazione 7: tre fogli, viene avanti quello del formato a fuoco.
 import Kicker from './Kicker.astro';
 import Icon from './Icon.astro';
 import { getContent } from '../data/i18n';
@@ -7,7 +7,7 @@ import { cvFile } from '../data/site';
 const { cv, ui } = getContent(Astro.currentLocale);
 const order = ui.lang === 'en' ? ['en', 'it'] : ['it', 'en'];
 ---
-<section class="flow cv" id="cv" data-sec data-form="7" data-brand>
+<section class="flow cv" id="cv" data-sec data-form="7">
   <div class="wrap grid"><div class="col">
     <Kicker label={ui.cv.kicker} rise />
     <p class="cv-t" data-m="rise">{ui.cv.title}</p>
@@ -15,7 +15,7 @@ const order = ui.lang === 'en' ? ['en', 'it'] : ['it', 'en'];
     <ul class="cv-list">
       {cv.map((c) => (
         <li data-m="rise">
-          <div><h3>{c.title}</h3><p>{c.text}</p></div>
+          <div><h3><i class="mark"></i>{c.title}</h3><p>{c.text}</p></div>
           <div class="cv-dl">
             {order.map((l) => (
               <a class="btn btn-s" href={cvFile(c.id, l)} download aria-label={`${ui.cv.aria} ${c.title}, ${ui.cv[l as 'it' | 'en']}`} hreflang={l}><Icon name="download" />{l.toUpperCase()}</a>

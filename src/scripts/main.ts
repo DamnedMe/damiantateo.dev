@@ -9,7 +9,7 @@ import { site } from '../data/site';
 import type { Tiles, Tok } from './tiles';
 
 const HOLD = 0.35;
-const NFORMS = 8;
+const NFORMS = 9, CVF = 7;
 const KIND: Record<string, [number, number]> = { rise: [0.97, 0.3], read: [0.86, 0.5], clip: [0.95, 0.55], count: [0.92, 0.4], fill: [0.95, 0.6] };
 
 type Beat = { el: HTMLElement; b: number; op: number; ty: string | null };
@@ -18,6 +18,7 @@ type OdoCol = { strip: HTMLElement; idx: number[]; last: number };
 type Scene = { el: HTMLElement; pin: HTMLElement; steps: number; form: number; top: number; range: number; s: number; idx: number; beats: Beat[]; words: Word[]; odos: OdoCol[][]; ticks: HTMLElement[] };
 type Block = { el: HTMLElement; form: number; top: number; h: number; scene: Scene | null };
 type Item = { el: HTMLElement; kind: string; top: number; h: number; last: string | null; to: number };
+type CvRow = { el: HTMLElement; c: number; on: boolean };
 type Proj = { el: HTMLElement; c: number; h: number; f: number; on: boolean };
 type Band = { el: HTMLElement; dir: number; top: number; w: number; last: string | null };
 
@@ -128,6 +129,21 @@ export function start() {
   const items: Item[] = $$('[data-m]').map((el) => ({ el, kind: el.getAttribute('data-m') || 'rise', top: 0, h: 0, last: null, to: +(el.getAttribute('data-to') || 0) }));
   const projs: Proj[] = $$('.proj').map((el) => ({ el, c: 0, h: 1, f: -1, on: false }));
   const bands: Band[] = $$('.band-track').map((el) => ({ el, dir: +(el.getAttribute('data-band') || 1), top: 0, w: 0, last: null }));
+  const cvRows: CvRow[] = $$('.cv-list li').map((el) => ({ el, c: 0, on: false }));
+  let cvHover = -1, cvS = 0, cvT = -1, cvPickY = -1;
+  const canHover = window.matchMedia('(hover: hover)').matches;
+  cvRows.forEach((r, i) => {
+    if (canHover) {
+      r.el.addEventListener('pointerenter', () => { cvHover = i; });
+      r.el.addEventListener('pointerleave', () => { if (cvHover === i) cvHover = -1; });
+    }
+    // download: il foglio scelto viene avanti e la tessera colorata cade e torna su
+    r.el.addEventListener('click', (e) => {
+      if (!(e.target as Element).closest('a[download]')) return;
+      if (!canHover) { cvHover = i; cvPickY = window.scrollY; }
+      if (!reduce) P[CVF].e = 1;
+    });
+  });
   const slides = $$('.pv-s');
   let lastPs = -1;
   const dockEl = document.getElementById('dock')!;
@@ -159,6 +175,7 @@ export function start() {
     scenes.forEach((sc) => { sc.top = absTop(sc.el); sc.range = Math.max(1, sc.el.offsetHeight - sc.pin.offsetHeight); });
     items.forEach((it) => { it.top = absTop(it.el); it.h = it.el.offsetHeight; });
     projs.forEach((p) => { p.h = p.el.offsetHeight; p.c = absTop(p.el) + p.h / 2; });
+    cvRows.forEach((r) => { r.c = absTop(r.el) + r.el.offsetHeight / 2; });
     bands.forEach((b) => { b.top = absTop(b.el.parentElement); b.w = b.el.offsetWidth; b.last = null; });
     const pv = document.querySelector<HTMLElement>('.pv');
     if (pv && pv.offsetHeight) root.style.setProperty('--pv-top', Math.round(vh / 2 + 25 - pv.offsetHeight / 2) + 'px');
@@ -174,7 +191,7 @@ export function start() {
     tgts.length = 0;
     if (vw >= 900 || reduce) return;
     root.classList.add('measuring');
-    const forced = [...$$('.wd'), ...$$('.proj')];
+    const forced = [...$$('.wd'), ...$$('.proj'), ...$$('.cv-list li')];
     forced.forEach((e) => e.classList.add('on-m'));
     const sceneOf = (k: number) => scenes.find((sc) => sc.form === k) || null;
     // fine dell'ultima riga di un testo: la tessera ci si appoggia accanto, alta quanto le maiuscole
@@ -207,7 +224,8 @@ export function start() {
     const st = sceneOf(5);
     if (st) for (let i = 0; i < st.steps; i++) push(5, lineEnd(st.el.querySelector('.wd[data-w="' + i + '"]'), st, 0.6));
     $$('.proj-name').forEach((n) => push(6, lineEnd(n, null, 0.5)));
-    push(7, lineEnd(document.querySelector('.fin-t'), null, 0.5));
+    cvRows.forEach((r) => push(CVF, lineEnd(r.el.querySelector('h3'), null, 0.8)));
+    push(NFORMS - 1, lineEnd(document.querySelector('.fin-t'), null, 0.5));
     forced.forEach((e) => e.classList.toggle('on-m', false));
     root.classList.toggle('measuring', false);
   }
@@ -254,8 +272,6 @@ export function start() {
   /* ---------- in alto a sinistra: il nome della sezione in vista, che scorre come le cifre dei contatori ---------- */
   const brands = $$('.brand').map((a) => ({ t: a.querySelector<HTMLElement>('.brand-t'), labels: (a.getAttribute('data-labels') || '').split(',') }));
   let brandIdx = 0;
-  const cvBlock = blocks.find((b) => b.el.hasAttribute('data-brand'));
-  const brandCv = brands.length ? brands[0].labels.length - 1 : 0;
   function setBrand(i: number) {
     if (i === brandIdx) return;
     const dir = i > brandIdx ? 1 : -1;
@@ -398,27 +414,51 @@ export function start() {
       for (i = 0; i < slides.length; i++) slides[i].style.transform = 'translate3d(0,' + ((i - ps) * 104).toFixed(2) + '%,0)';
     }
 
+    // curriculum: è a fuoco il formato più vicino al centro dello schermo, oppure quello sotto il puntatore.
+    // Il foglio corrispondente viene avanti; il passaggio è ammorbidito nel tempo, perché il puntatore non segue lo scroll.
+    if (cvRows.length) {
+      // su touch il formato scelto resta a fuoco finché non si riprende a scorrere
+      if (cvPickY >= 0 && Math.abs(y - cvPickY) > 70) { cvHover = -1; cvPickY = -1; }
+      let cs = 0;
+      const n = cvRows.length;
+      if (cvHover >= 0) cs = cvHover;
+      else if (mid >= cvRows[n - 1].c) cs = n - 1;
+      else if (mid > cvRows[0].c) for (i = 0; i < n - 1; i++) if (mid < cvRows[i + 1].c) { cs = i + (mid - cvRows[i].c) / (cvRows[i + 1].c - cvRows[i].c); break; }
+      const now = performance.now(), cdt = cvT < 0 ? 1 : Math.min((now - cvT) / 1000, 0.1);
+      cvT = now;
+      cvS = reduce ? Math.round(cs) : cvS + (cs - cvS) * (1 - Math.exp(-cdt * 9));
+      if (Math.abs(cs - cvS) < 0.001) cvS = cs;
+      const prm = P[CVF], near = Math.round(cvS);
+      prm.s = cvS; prm.se = plate(cvS); prm.o = cvS / Math.max(1, n - 1);
+      if (prm.e > 0) prm.e = Math.max(0, prm.e - cdt / 0.9);
+      for (i = 0; i < n; i++) {
+        const on = i === near;
+        if (on !== cvRows[i].on) { cvRows[i].el.classList.toggle('is-on', on); cvRows[i].on = on; }
+      }
+    }
+
     // posizione continua tra le formazioni e progresso delle sezioni libere
     let fT = 0;
     for (i = 0; i < blocks.length; i++) {
       const b = blocks[i];
       if (i > 0 && b.form !== blocks[i - 1].form) {
-        const bt2 = Math.min(b.top, maxScroll + vh * 0.15);
-        fT += clamp((y + vh * 0.9 - bt2) / (vh * 0.75), 0, 1);
+        // l'ultima formazione (contatti) parte più tardi e fa più in fretta: lascia al curriculum il tempo di farsi vedere
+        const late = i === blocks.length - 1, at = late ? 0.62 : 0.9, len = late ? 0.5 : 0.75;
+        const bt2 = Math.min(b.top, maxScroll + vh * (at - len));
+        fT += clamp((y + vh * at - bt2) / (vh * len), 0, 1);
       }
       if (!b.scene) P[b.form].u = clamp((y + vh - b.top) / (b.h + vh), 0, 1);
     }
     const lastB = blocks[blocks.length - 1];
-    P[7].u = clamp((y + vh - lastB.top) / Math.max(1, maxScroll + vh - lastB.top), 0, 1);
-    P[7].o = P[7].u;
+    P[NFORMS - 1].u = clamp((y + vh - lastB.top) / Math.max(1, maxScroll + vh - lastB.top), 0, 1);
+    P[NFORMS - 1].o = P[NFORMS - 1].u;
 
     const act = Math.round(fT);
     if (act !== activeIdx) {
       activeIdx = act;
       navLinks.forEach((a) => a.classList.toggle('on', +(a.getAttribute('data-i') || -1) === act));
+      setBrand(act);
     }
-    // il Curriculum condivide la forma dei contatti: in alto a sinistra ha però la sua etichetta (l'ultima della lista)
-    setBrand(cvBlock && act === blocks[blocks.length - 1].form && y + vh * 0.5 < blocks[blocks.length - 1].top ? brandCv : act);
     progEl.style.transform = 'scaleX(' + (y / maxScroll).toFixed(4) + ')';
 
     // mobile: quanto della fascia delle tessere è coperta dal testo di una sezione libera

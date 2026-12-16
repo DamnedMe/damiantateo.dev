@@ -36,6 +36,7 @@ export const dots = [
   { href: '#percorso', label: 'Percorso' },
   { href: '#stack', label: 'Stack' },
   { href: '#progetti', label: 'Progetti' },
+  { href: '#cv', label: 'Curriculum' },
   { href: '#contatti', label: 'Contatti' },
 ];
 
