@@ -299,23 +299,40 @@ main{position:relative;z-index:2;overflow-x:clip}
 
 /* formazione */
 .cv-t{font-size:var(--fs-5);line-height:1.1;font-weight:700;font-stretch:115%;letter-spacing:-.02em;margin-top:var(--s-4);max-width:20ch}
-.cv-sub{color:var(--muted);margin-top:var(--s-3)}
-.cv-list{margin-top:var(--s-6)}
-.cv-list li{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--s-3);align-items:center;padding:var(--s-5) 0;border-top:1px solid var(--line)}
+.cv-list{margin-top:var(--s-5)}
+.cv-list li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:var(--s-4);align-items:center;padding:var(--s-4) 0;border-top:1px solid var(--line)}
 .cv-list li:last-child{border-bottom:1px solid var(--line)}
-@media (min-width:560px){ .cv-list li{grid-template-columns:minmax(0,1fr) auto;gap:var(--s-5)} }
-.cv-list h3{font-size:var(--fs-3);line-height:1.25;font-weight:600;font-stretch:110%;letter-spacing:-.01em}
-.cv-list p{font-size:var(--fs-1);color:var(--muted);margin-top:2px}
-.cv-list h3{display:flex;align-items:center}
+.cv-list h3{display:flex;align-items:center;font-size:var(--fs-3);line-height:1.25;font-weight:600;font-stretch:110%;letter-spacing:-.01em}
+.cv-list p{font-size:var(--fs-1);color:var(--muted);margin-top:2px;text-wrap:pretty}
 .cv-list .mark{width:0;margin-right:0;opacity:0;background:var(--accent);transition:width .45s var(--ease),margin-right .45s var(--ease),opacity .3s}
 .js .cv-list h3{font-stretch:100%;transition:font-stretch .45s var(--ease)}
-.js .cv-list li.is-on h3{font-stretch:122%}
-.js .cv-list li.is-on .mark{width:8px;margin-right:10px;opacity:1}
-.js .cv-list li p,.js .cv-list li .cv-dl{transition:opacity .35s}
-.js .cv-list li:not(.is-on) p{opacity:.72}
+.js .cv-list li.on h3{font-stretch:122%}
+.js .cv-list li.on .mark{width:8px;margin-right:10px;opacity:1}
 .cv-dl{display:flex;gap:var(--s-2)}
 .cv-dl .btn{gap:6px;min-width:76px}
 .cv-dl svg{width:15px;height:15px}
+.cvs .ticks{margin-top:var(--s-5)}
+.cvs .pane{align-self:center}
+/* anteprima della prima pagina: una per battuta, sopra il foglio di tessere scelto */
+.cv-pv{display:none}
+.js .cv-pv{display:grid;place-items:center;pointer-events:none}
+.cv-pv figure{padding:6px;border-radius:var(--r-2);background:#fff}
+.cv-pv img{display:block;width:100%;height:100%;border-radius:calc(var(--r-2) - 4px)}
+@media (min-width:900px){
+  .cv-list{margin-top:var(--s-6)}
+  .cv-list li{gap:var(--s-5);padding:var(--s-5) 0}
+  .cv-pv{grid-column:8 / -1;align-self:center}
+  .cv-pv figure{width:min(100%,calc(66svh * .7071));aspect-ratio:210 / 297}
+}
+@media (max-width:899px){
+  .cv-t{font-size:var(--fs-4)}
+  .cv-pv{position:absolute;left:0;right:0;top:calc(var(--bar-h) + 14px);height:calc(var(--stage) * 100svh - 4px)}
+  .cv-pv figure{height:min(var(--cv-pv,999px),calc(var(--stage) * 100svh + 20px));aspect-ratio:210 / 297;padding:4px}
+  .js .cv-list li.on h3{font-stretch:112%}
+  .cv-pv img{min-height:0;object-fit:cover}
+  .cv-dl .btn{min-width:64px;padding:0 var(--s-3)}
+}
+@media (max-width:899px) and (max-height:720px){ .cv-list p{display:none} }
 .edu{margin-top:var(--s-6)}
 .edu li{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--s-1);padding:var(--s-5) 0;border-top:1px solid var(--line)}
 .edu li:last-child{border-bottom:1px solid var(--line)}
@@ -399,6 +416,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:var(--s-2) var(--s-5);justify-conte
 .js .wd.on-m{font-stretch:112%}
 .js .proj.on-m .proj-name{font-stretch:112%;transform:none}
 .js .cv-list li.on-m h3{font-stretch:122%}
+@media (max-width:899px){ .js .cv-list li.on-m h3{font-stretch:112%} }
 .js .cv-list li.on-m .mark{width:8px;margin-right:10px}
 
 /* ---------- chi preferisce meno movimento: niente scene fissate, tutto composto e leggibile in colonna ---------- */
@@ -407,7 +425,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:var(--s-2) var(--s-5);justify-conte
 .reduce .beats{gap:var(--s-5)}
 .reduce .beat{grid-area:auto;opacity:1!important;transform:none!important;pointer-events:auto}
 .reduce .wd{font-stretch:112%;opacity:1}
-.reduce .odo,.reduce .ticks,.reduce .cue,.reduce .pv-col{display:none}
+.reduce .odo,.reduce .ticks,.reduce .cue,.reduce .pv-col,.reduce .cv-pv{display:none}
 .reduce .proj-shot{display:block;max-width:560px}
 .reduce [data-m]{opacity:1!important;transform:none!important}
 .reduce .bio-photo{clip-path:none}

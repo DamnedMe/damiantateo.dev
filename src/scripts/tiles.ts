@@ -162,6 +162,8 @@ export function createTiles(opts: { canvas: HTMLCanvasElement; P: FormState[]; r
   const MX = [-1.12, 1.12, -1.12, 1.12], MZ = [-1.12, -1.12, 1.12, 1.12];
   const TC = 4, TR = 2;
   let squash = 1;
+  // curriculum: centro e misure dell'anteprima, nelle unità della formazione 7 (le calcola layout)
+  const cv = { x: 0, y: 0, w: 1.9, h: 2.69 };
   const layerY = (l: number, se: number) => (l - 2.5) * 0.44 + 0.3 * sstep(-0.6, 0.4, l - se) + 0.3 * sstep(0.4, 1.4, l - se) - 0.32;
   const forms: Form[] = [
     // 0 · hero: nuvola sparsa, che si apre mentre si lascia la prima schermata
@@ -255,30 +257,34 @@ export function createTiles(opts: { canvas: HTMLCanvasElement; P: FormState[]; r
       o.p.y += -Math.sin(th) * R1; o.p.z += Math.cos(th) * R1 - R1 + act * 0.5;
       o.s = 0.48; o.lit = act * 0.5; o.al = (0.3 + 0.7 * act) * sstep(1.7, 1.0, Math.abs(th)) * wrap;
     } },
-    // 7 · curriculum: tre fogli in mano come un ventaglio. Entrando nella sezione si scrivono riga per riga e il mazzo si apre;
-    //     il foglio del formato a fuoco esce dal ventaglio e si accende, con la tessera colorata nell'angolo come un timbro.
-    //     A ogni download (P.e, da 1 a 0) il foglio dà un colpo e la tessera cade e torna su.
-    { side: 'r', q: Q(0.08, -0.26, 0), k: 1.15, dense: 1, fn(i, t, o, P) {
-      const s = clamp(P.s, 0, NCV - 1), u = P.u, mid = (NCV - 1) / 2, PIV = 2.6, FAN = 0.34;
-      const open = sstep(0.18, 0.46, u), dl = Math.sin(Math.PI * clamp(1 - P.e, 0, 1));
+    // 7 · curriculum: tre fogli affiancati, appena aperti a ventaglio, che si scrivono riga per riga mentre la scena entra (P.e).
+    //     Alla prima e all'ultima battuta si vedono tutti e tre; in quelle di mezzo il foglio del formato scelto lascia
+    //     il ventaglio, si raddrizza e diventa grande quanto l'anteprima della pagina che gli sta sopra.
+    //     La tessera colorata lo segue nell'angolo, come un timbro; a ogni download (P.u, da 1 a 0) cade e torna su.
+    { side: 'r', q: Q(0.04, -0.14, 0), k: 1.15, dense: 1, fn(i, t, o, P) {
+      const se = P.se, mid = (NCV - 1) / 2, PIV = 9, FAN = 0.165, TS = 0.3;
+      // con il movimento ridotto non ci sono anteprime: restano i tre fogli
+      const sel = reduce ? 0 : clamp(se, 0, 1) * clamp(NCV + 1 - se, 0, 1), a = clamp(se - 1, 0, NCV - 1);
+      const open = sstep(0.35, 0.8, P.e), dl = Math.sin(Math.PI * clamp(1 - P.u, 0, 1));
       if (i === TOK) {
-        const fr = s - Math.floor(s), hop = Math.sin(Math.PI * fr), on = sstep(0.3, 0.46, u), th = -(s - mid) * FAN * open;
-        const r = PIV + 0.42 - 1.08 + hop * 0.35 - dl * 0.5 + (1 - on) * 0.45 + Math.sin(t * 1.3) * 0.03, x = 0.94;
-        o.p.set(x * Math.cos(th) - r * Math.sin(th), x * Math.sin(th) + r * Math.cos(th) - PIV, 0.8 + hop * 0.4);
-        o.q.setFromAxisAngle(ZAX, th); TQ.setFromAxisAngle(YAX, (s + dl) * Math.PI); o.q.multiply(TQ);
-        o.s = 0.46; o.lit = 0; o.al = 1; return;
+        const es = easeIO(sel), fr = a - Math.floor(a), hop = Math.sin(Math.PI * fr) * sel;
+        o.p.set(lerp(0, cv.x + cv.w / 2 - 0.08, es), lerp(-1.55, cv.y - cv.h / 2 + 0.08, es) + hop * 0.45 - dl * 0.5 + Math.sin(t * 1.3) * 0.03, 0.9 + hop * 0.4);
+        TQ.setFromAxisAngle(YAX, (se + dl) * Math.PI); o.q.copy(TQ); o.s = lerp(0.36, 0.52, es); o.lit = 0; o.al = 1; return;
       }
       const j = Math.floor(i / 16), m = i % 16, col = m % 4, row = Math.floor(m / 4);
       if (j >= NCV) { o.p.set(0, 0, -1.2); o.q.copy(IDENT); o.s = 0.3; o.lit = 0; o.al = 0; return; }
-      const act = 1 - Math.min(Math.abs(j - s), 1), th = -(j - mid) * FAN * open, sc = 0.9 + 0.1 * act;
-      const wr = sstep(0.08 + row * 0.07, 0.2 + row * 0.07, u); // la riga è già scritta?
-      const x = (col - 1.5) * 0.43 * sc, r = ((1.5 - row) * 0.54 - (1 - wr) * 0.34) * sc + PIV + act * (0.42 - dl * 0.14) + Math.sin(t * 0.7 + j * 1.9) * 0.02;
-      o.p.set(x * Math.cos(th) - r * Math.sin(th), x * Math.sin(th) + r * Math.cos(th) - PIV, act * 0.5 - (1 - act) * 0.1 * Math.abs(j - mid) + j * 0.05);
+      const act = Math.max(0, 1 - Math.abs(j - a)) * sel, e = easeIO(act), back = sel * (1 - act);
+      const wr = sstep(0.2 + row * 0.1, 0.42 + row * 0.1, P.e); // la riga è già scritta?
+      const th = -(j - mid) * FAN * open * (1 - e);
+      const x = lerp((col - 1.5) * (TS + 0.015), cv.x + (col - 1.5) * cv.w / 4, e);
+      const r = lerp((1.5 - row) * 0.47 - (1 - wr) * 0.3, cv.y + (1.5 - row) * cv.h / 4, e) + PIV - back * 0.12 + Math.sin(t * 0.7 + j * 1.9) * 0.02 * (1 - e);
+      o.p.set(x * Math.cos(th) - r * Math.sin(th), x * Math.sin(th) + r * Math.cos(th) - PIV, e * 0.3 - back * 0.5 + j * 0.04);
       o.q.setFromAxisAngle(ZAX, th);
-      o.s = 0.41 * sc * (0.55 + 0.45 * wr);
+      o.s = lerp(TS, (cv.w / 4) * 0.97, e) * (0.55 + 0.45 * wr);
       // la prima riga è l'intestazione del foglio: resta un po' più accesa. Al download una luce scorre dall'alto in basso.
-      o.lit = act * (row === 0 ? 0.8 : 0.28) + act * (P.e > 0 ? 0.9 * sstep(0.5, 0, Math.abs(row / 3 - (1 - P.e) * 1.4)) : 0);
-      o.al = wr * (0.42 + 0.58 * act);
+      const wave = P.u > 0 && (sel < 0.5 || act > 0.5) ? 0.9 * sstep(0.5, 0, Math.abs(row / 3 - (1 - P.u) * 1.4)) : 0;
+      o.lit = (row === 0 ? 0.3 : 0.1) * (1 - back) + e * (row === 0 ? 0.5 : 0.2) + wave;
+      o.al = wr * lerp(0.92, 0.36, back);
     } },
     // 8 · contatti: una fisarmonica che si chiude in un blocco solo, con la tessera colorata sul fronte
     { side: 't', q: Q(0.3, 0.66, 0), k: 1, dense: 0.3, fn(i, _t, o, P) {
@@ -397,12 +403,21 @@ export function createTiles(opts: { canvas: HTMLCanvasElement; P: FormState[]; r
       squash = clamp(band / 2 / (2.9 * 1.12 * fitM * U), 0.22, 0.6);
     }
     forms.forEach((F, k) => { const an = anchors[F.side]; AF[k].x = an.x; AF[k].y = an.y; AF[k].k = F.k * an.k; });
+    // curriculum: il foglio scelto va dietro l'anteprima della pagina, un filo più grande, così le tessere le fanno da cornice
+    cv.x = 0; cv.y = 0; cv.w = 1.9; cv.h = 2.69;
+    const pvBox = document.querySelector<HTMLElement>('.cv-pv'), pvFig = pvBox?.querySelector<HTMLElement>('figure'), pvPin = pvBox?.closest<HTMLElement>('.pin');
+    if (!mobile && pvBox && pvFig && pvPin && pvFig.offsetWidth) {
+      const rb = pvBox.getBoundingClientRect(), rp = pvPin.getBoundingClientRect(), ku = U * AF[7].k;
+      cv.w = (pvFig.offsetWidth / ku) * 1.06; cv.h = (pvFig.offsetHeight / ku) * 1.04;
+      cv.x = (((rb.left + rb.width / 2) / w - 0.5) * viewW - AF[7].x) / AF[7].k;
+      cv.y = ((0.5 - (rb.top - rp.top + rb.height / 2) / h) * VIEW_H - AF[7].y) / AF[7].k;
+    }
     AFb.forEach((arr, k) => { arr.length = 0; arr.push(AF[k]); });
     if (mobile) {
       const nProj = document.querySelectorAll('.proj').length || 4;
       for (let k = 1; k <= LAST; k++) {
         const sec = document.querySelector<HTMLElement>('[data-form="' + k + '"][data-steps]');
-        const steps = k === 6 ? nProj : k === 7 ? NCV : k === LAST ? 1 : +(sec?.getAttribute('data-steps') || 1), span = steps - 1;
+        const steps = k === 6 ? nProj : k === LAST ? 1 : +(sec?.getAttribute('data-steps') || 1), span = steps - 1;
         const top = 76, bot = Math.max(top + 120, textTop(k, h) + (k < 6 ? 36 : 0)), bw = w - 24, bh = bot - top;
         const fit = (bb: ReturnType<typeof bbox>, kMax: number) => {
           const K = Math.min(clamp(Math.min(bw / U / bb.w, bh / U / bb.h) * (k === LAST ? 0.85 : 0.95), 0.3, 1.5), kMax);
