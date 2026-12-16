@@ -18,7 +18,6 @@ type OdoCol = { strip: HTMLElement; idx: number[]; last: number };
 type Scene = { el: HTMLElement; pin: HTMLElement; steps: number; form: number; top: number; range: number; s: number; idx: number; beats: Beat[]; words: Word[]; odos: OdoCol[][]; ticks: HTMLElement[] };
 type Block = { el: HTMLElement; form: number; top: number; h: number; scene: Scene | null };
 type Item = { el: HTMLElement; kind: string; top: number; h: number; last: string | null; to: number };
-type CvRow = { el: HTMLElement; c: number; on: boolean };
 type Proj = { el: HTMLElement; c: number; h: number; f: number; on: boolean };
 type Band = { el: HTMLElement; dir: number; top: number; w: number; last: string | null };
 
@@ -131,21 +130,9 @@ export function start() {
   // posti del tamburo delle tessere: ogni titolo di gruppo ha il suo pannello (vuoto), poi uno per progetto
   const slots: { el: HTMLElement; c: number }[] = $$('.proj-group, .proj').map((el) => ({ el, c: 0 }));
   const bands: Band[] = $$('.band-track').map((el) => ({ el, dir: +(el.getAttribute('data-band') || 1), top: 0, w: 0, last: null }));
-  const cvRows: CvRow[] = $$('.cv-list li').map((el) => ({ el, c: 0, on: false }));
-  let cvHover = -1, cvS = 0, cvT = -1, cvPickY = -1;
-  const canHover = window.matchMedia('(hover: hover)').matches;
-  cvRows.forEach((r, i) => {
-    if (canHover) {
-      r.el.addEventListener('pointerenter', () => { cvHover = i; });
-      r.el.addEventListener('pointerleave', () => { if (cvHover === i) cvHover = -1; });
-    }
-    // download: il foglio scelto viene avanti e la tessera colorata cade e torna su
-    r.el.addEventListener('click', (e) => {
-      if (!(e.target as Element).closest('a[download]')) return;
-      if (!canHover) { cvHover = i; cvPickY = window.scrollY; }
-      if (!reduce) P[CVF].e = 1;
-    });
-  });
+  // curriculum: al download il foglio dà un colpo e la tessera colorata cade e torna su (P.u, da 1 a 0)
+  let cvT = -1;
+  $$('.cv-list a[download]').forEach((a) => a.addEventListener('click', () => { if (!reduce) P[CVF].u = 1; }));
   const slides = $$('.pv-s');
   let lastPs = -1, lastPa = -1;
   const pvIn = document.querySelector<HTMLElement>('.pv-in');
@@ -179,8 +166,13 @@ export function start() {
     items.forEach((it) => { it.top = absTop(it.el); it.h = it.el.offsetHeight; });
     projs.forEach((p) => { p.h = p.el.offsetHeight; p.c = absTop(p.el) + p.h / 2; });
     slots.forEach((p) => { p.c = absTop(p.el) + p.el.offsetHeight / 2; });
-    cvRows.forEach((r) => { r.c = absTop(r.el) + r.el.offsetHeight / 2; });
     bands.forEach((b) => { b.top = absTop(b.el.parentElement); b.w = b.el.offsetWidth; b.last = null; });
+    // curriculum su mobile: l'anteprima occupa lo spazio libero sopra il testo della scena, non di più
+    const cvPane = document.querySelector<HTMLElement>('.cvs .pane'), cvPin = cvPane?.closest<HTMLElement>('.pin');
+    if (cvPane && cvPin) {
+      if (vw < 900) root.style.setProperty('--cv-pv', Math.max(80, Math.round(cvPane.getBoundingClientRect().top - cvPin.getBoundingClientRect().top - 62 - 30)) + 'px');
+      else root.style.removeProperty('--cv-pv');
+    }
     const pv = document.querySelector<HTMLElement>('.pv');
     if (pv && pv.offsetHeight) root.style.setProperty('--pv-top', Math.round(vh / 2 + 25 - pv.offsetHeight / 2) + 'px');
   }
@@ -228,7 +220,14 @@ export function start() {
     const st = sceneOf(5);
     if (st) for (let i = 0; i < st.steps; i++) push(5, lineEnd(st.el.querySelector('.wd[data-w="' + i + '"]'), st, 0.6));
     slots.forEach((sl) => push(6, lineEnd(sl.el.querySelector('.proj-name, .proj-group-t span:last-child'), null, 0.5)));
-    cvRows.forEach((r) => push(CVF, lineEnd(r.el.querySelector('h3'), null, 0.8)));
+    // curriculum: accanto al titolo quando si vedono i tre fogli, accanto al formato scelto nelle battute di mezzo
+    const cvs = sceneOf(CVF);
+    if (cvs) {
+      const rows = $$('.cv-list h3', cvs.el), ttl = lineEnd(cvs.el.querySelector('.cv-t'), cvs, 0.6);
+      push(CVF, ttl);
+      rows.forEach((h) => push(CVF, lineEnd(h, cvs, 0.66)));
+      push(CVF, ttl);
+    }
     push(NFORMS - 1, lineEnd(document.querySelector('.fin-t'), null, 0.5));
     forced.forEach((e) => e.classList.toggle('on-m', false));
     root.classList.toggle('measuring', false);
@@ -431,27 +430,11 @@ export function start() {
       for (i = 0; i < slides.length; i++) slides[i].style.transform = 'translate3d(0,' + ((i - ps) * 104).toFixed(2) + '%,0)';
     }
 
-    // curriculum: è a fuoco il formato più vicino al centro dello schermo, oppure quello sotto il puntatore.
-    // Il foglio corrispondente viene avanti; il passaggio è ammorbidito nel tempo, perché il puntatore non segue lo scroll.
-    if (cvRows.length) {
-      // su touch il formato scelto resta a fuoco finché non si riprende a scorrere
-      if (cvPickY >= 0 && Math.abs(y - cvPickY) > 70) { cvHover = -1; cvPickY = -1; }
-      let cs = 0;
-      const n = cvRows.length;
-      if (cvHover >= 0) cs = cvHover;
-      else if (mid >= cvRows[n - 1].c) cs = n - 1;
-      else if (mid > cvRows[0].c) for (i = 0; i < n - 1; i++) if (mid < cvRows[i + 1].c) { cs = i + (mid - cvRows[i].c) / (cvRows[i + 1].c - cvRows[i].c); break; }
-      const now = performance.now(), cdt = cvT < 0 ? 1 : Math.min((now - cvT) / 1000, 0.1);
-      cvT = now;
-      cvS = reduce ? Math.round(cs) : cvS + (cs - cvS) * (1 - Math.exp(-cdt * 9));
-      if (Math.abs(cs - cvS) < 0.001) cvS = cs;
-      const prm = P[CVF], near = Math.round(cvS);
-      prm.s = cvS; prm.se = plate(cvS); prm.o = cvS / Math.max(1, n - 1);
-      if (prm.e > 0) prm.e = Math.max(0, prm.e - cdt / 0.9);
-      for (i = 0; i < n; i++) {
-        const on = i === near;
-        if (on !== cvRows[i].on) { cvRows[i].el.classList.toggle('is-on', on); cvRows[i].on = on; }
-      }
+    // curriculum: l'impulso del download si spegne da solo, nel tempo
+    if (P[CVF].u > 0) {
+      const now = performance.now();
+      P[CVF].u = Math.max(0, P[CVF].u - (cvT < 0 ? 0 : Math.min((now - cvT) / 1000, 0.1)) / 0.9);
+      cvT = P[CVF].u > 0 ? now : -1;
     }
 
     // posizione continua tra le formazioni e progresso delle sezioni libere
@@ -459,10 +442,8 @@ export function start() {
     for (i = 0; i < blocks.length; i++) {
       const b = blocks[i];
       if (i > 0 && b.form !== blocks[i - 1].form) {
-        // l'ultima formazione (contatti) parte più tardi e fa più in fretta: lascia al curriculum il tempo di farsi vedere
-        const late = i === blocks.length - 1, at = late ? 0.62 : 0.9, len = late ? 0.5 : 0.75;
-        const bt2 = Math.min(b.top, maxScroll + vh * (at - len));
-        fT += clamp((y + vh * at - bt2) / (vh * len), 0, 1);
+        const bt2 = Math.min(b.top, maxScroll + vh * 0.15);
+        fT += clamp((y + vh * 0.9 - bt2) / (vh * 0.75), 0, 1);
       }
       if (!b.scene) P[b.form].u = clamp((y + vh - b.top) / (b.h + vh), 0, 1);
     }
