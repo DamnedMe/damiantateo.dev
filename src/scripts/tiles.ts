@@ -41,6 +41,7 @@ export function createTiles(opts: { canvas: HTMLCanvasElement; P: FormState[]; r
   } catch {
     return null;
   }
+  const NP = document.querySelectorAll('.proj').length || 4;
   const N0 = 48, N = 49, TOK = 48, FOV = 35, CAMZ = 12, TAU = 6.2832;
   const VIEW_H = 2 * Math.tan((FOV * Math.PI) / 360) * CAMZ;
   const camera = new PerspectiveCamera(FOV, 1, 0.1, 60);
@@ -243,11 +244,15 @@ export function createTiles(opts: { canvas: HTMLCanvasElement; P: FormState[]; r
         o.p.set(1.12, 0.94 + Math.sin(t * 1.2) * 0.03, 0.45);
         TQ.setFromAxisAngle(YAX, s * Math.PI); o.q.copy(TQ); o.s = 0.3; o.lit = 0; o.al = 1; return;
       }
-      const c = Math.floor(i / 12), j = i % 12, col = j % 4, row = Math.floor(j / 4), th = (c - s) * 0.62, act = Math.max(0, 1 - Math.abs(c - s)), R1 = 2.7;
+      // i pannelli sono quattro (12 tessere l'uno): con più progetti il tamburo li ricicla, così ogni progetto ha il suo.
+      // Un pannello cambia giro solo quando sta a due posti dal fuoco, dove è già sparito.
+      let c = Math.floor(i / 12), wrap = 1;
+      if (NP > 4) { c += 4 * Math.round((s - c) / 4); wrap = c > NP - 1 ? 0 : sstep(2, 1.55, Math.abs(c - s)); }
+      const j = i % 12, col = j % 4, row = Math.floor(j / 4), th = (c - s) * 0.62, act = Math.max(0, 1 - Math.abs(c - s)), R1 = 2.7;
       o.q.setFromAxisAngle(XAX, th);
       o.p.set((col - 1.5) * 0.52, (1 - row) * 0.52, 0).applyQuaternion(o.q);
       o.p.y += -Math.sin(th) * R1; o.p.z += Math.cos(th) * R1 - R1 + act * 0.5;
-      o.s = 0.48; o.lit = act * 0.5; o.al = (0.3 + 0.7 * act) * sstep(1.7, 1.0, Math.abs(th));
+      o.s = 0.48; o.lit = act * 0.5; o.al = (0.3 + 0.7 * act) * sstep(1.7, 1.0, Math.abs(th)) * wrap;
     } },
     // 7 · contatti: una fisarmonica che si chiude in un blocco solo, con la tessera colorata sul fronte
     { side: 't', q: Q(0.3, 0.66, 0), k: 1, dense: 0.3, fn(i, _t, o, P) {
