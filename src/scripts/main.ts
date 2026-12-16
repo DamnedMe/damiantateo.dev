@@ -254,6 +254,8 @@ export function start() {
   /* ---------- in alto a sinistra: il nome della sezione in vista, che scorre come le cifre dei contatori ---------- */
   const brands = $$('.brand').map((a) => ({ t: a.querySelector<HTMLElement>('.brand-t'), labels: (a.getAttribute('data-labels') || '').split(',') }));
   let brandIdx = 0;
+  const cvBlock = blocks.find((b) => b.el.hasAttribute('data-brand'));
+  const brandCv = brands.length ? brands[0].labels.length - 1 : 0;
   function setBrand(i: number) {
     if (i === brandIdx) return;
     const dir = i > brandIdx ? 1 : -1;
@@ -414,8 +416,9 @@ export function start() {
     if (act !== activeIdx) {
       activeIdx = act;
       navLinks.forEach((a) => a.classList.toggle('on', +(a.getAttribute('data-i') || -1) === act));
-      setBrand(act);
     }
+    // il Curriculum condivide la forma dei contatti: in alto a sinistra ha però la sua etichetta (l'ultima della lista)
+    setBrand(cvBlock && act === blocks[blocks.length - 1].form && y + vh * 0.5 < blocks[blocks.length - 1].top ? brandCv : act);
     progEl.style.transform = 'scaleX(' + (y / maxScroll).toFixed(4) + ')';
 
     // mobile: quanto della fascia delle tessere è coperta dal testo di una sezione libera

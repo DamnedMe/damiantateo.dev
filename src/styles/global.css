@@ -180,6 +180,14 @@ main{position:relative;z-index:2;overflow-x:clip}
 .cta-2:hover svg{transform:translateY(3px)}
 .cta-2:hover .ar{background:var(--ink);color:var(--bg)}
 .hero-loc{margin-top:var(--s-5)}
+.hero-cv{display:inline-flex;align-items:center;gap:10px;margin-top:var(--s-4);font-weight:600;color:var(--ink);text-decoration:none}
+.hero-cv .ar{display:grid;place-items:center;width:28px;height:28px;border-radius:8px;background:color-mix(in srgb,var(--ink) 8%,transparent);transition:background .2s,color .2s}
+.hero-cv .ar svg{width:14px;height:14px}
+.hero-cv span:not(.label){background:linear-gradient(currentColor,currentColor) 0 100%/0 1.5px no-repeat;transition:background-size .25s}
+.hero-cv:hover span:not(.label){background-size:100% 1.5px}
+.hero-cv:hover .ar{background:var(--accent);color:var(--on-accent)}
+.hero-cv-k{color:var(--muted)}
+.hero-cv + .hero-loc{margin-top:var(--s-4)}
 .tick{animation:tick 2.8s var(--ease) infinite}
 @keyframes tick{0%,62%{transform:rotate(0)}100%{transform:rotate(90deg)}}
 .cue{position:absolute;left:0;right:0;bottom:24px;display:flex;justify-content:center;align-items:center;gap:var(--s-3);font-size:var(--fs-0);font-weight:500;color:var(--muted);opacity:calc(1 - var(--u,0) * 6)}
@@ -290,6 +298,17 @@ main{position:relative;z-index:2;overflow-x:clip}
 .stat dt{margin-top:var(--s-2);max-width:22ch}
 
 /* formazione */
+.cv-t{font-size:var(--fs-5);line-height:1.1;font-weight:700;font-stretch:115%;letter-spacing:-.02em;margin-top:var(--s-4);max-width:20ch}
+.cv-sub{color:var(--muted);margin-top:var(--s-3)}
+.cv-list{margin-top:var(--s-6)}
+.cv-list li{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--s-3);align-items:center;padding:var(--s-5) 0;border-top:1px solid var(--line)}
+.cv-list li:last-child{border-bottom:1px solid var(--line)}
+@media (min-width:560px){ .cv-list li{grid-template-columns:minmax(0,1fr) auto;gap:var(--s-5)} }
+.cv-list h3{font-size:var(--fs-3);line-height:1.25;font-weight:600;font-stretch:110%;letter-spacing:-.01em}
+.cv-list p{font-size:var(--fs-1);color:var(--muted);margin-top:2px}
+.cv-dl{display:flex;gap:var(--s-2)}
+.cv-dl .btn{gap:6px;min-width:76px}
+.cv-dl svg{width:15px;height:15px}
 .edu{margin-top:var(--s-6)}
 .edu li{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--s-1);padding:var(--s-5) 0;border-top:1px solid var(--line)}
 .edu li:last-child{border-bottom:1px solid var(--line)}

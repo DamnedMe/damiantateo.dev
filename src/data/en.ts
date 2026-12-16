@@ -20,6 +20,7 @@ export const nav: typeof it.nav = [
   { href: '#percorso', label: 'Experience', i: 4 },
   { href: '#stack', label: 'Stack', i: 5 },
   { href: '#progetti', label: 'Projects', i: 6 },
+  { href: '#cv', label: 'CV', i: 7 },
 ];
 
 export const dots: typeof it.dots = [
@@ -31,6 +32,12 @@ export const dots: typeof it.dots = [
   { href: '#stack', label: 'Stack' },
   { href: '#progetti', label: 'Projects' },
   { href: '#contatti', label: 'Contact' },
+];
+
+export const cv: typeof it.cv = [
+  { id: 'moderno', title: 'Modern', text: 'Two pages in columns, the easiest to read.' },
+  { id: 'europass', title: 'Europass', text: 'The European format, with every role in full.' },
+  { id: 'ats', title: 'For companies', text: 'A single column, built for applicant tracking systems.' },
 ];
 
 export const manifesto: typeof it.manifesto = {
@@ -234,6 +241,7 @@ export const ui: UI = {
     leadPost: 'years I’ve been designing and building enterprise software: microservice architectures, complex web applications and products powered by artificial intelligence.',
     cta1: 'Let’s work together',
     cta2: 'See the projects',
+    cta3: 'Download my CV',
     cue: 'Scroll: the tiles fall into place',
   },
   bio: {
@@ -252,6 +260,7 @@ export const ui: UI = {
   education: { kicker: 'Education' },
   stack: { kicker: 'Stack', sub: 'From the database to the interface, up to AI. Read it from the bottom.', note: 'Highlighted: what I use every day.' },
   projects: { kicker: 'Projects', sub: 'Client work and my own projects, built on my own.', one: 'project', many: 'projects' },
+  cv: { kicker: 'Résumé', brand: 'Résumé', title: 'My CV, in the format you prefer.', sub: 'In Italian and English, as PDF.', it: 'Italiano', en: 'English', aria: 'Download the CV' },
   contacts: {
     title: 'Let’s work together.',
     lead: 'Got a project, a product to build or a team to strengthen? Write to me: I reply within 24 hours.',
