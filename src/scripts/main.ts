@@ -145,7 +145,8 @@ export function start() {
     });
   });
   const slides = $$('.pv-s');
-  let lastPs = -1;
+  let lastPs = -1, lastPa = -1;
+  const pvIn = document.querySelector<HTMLElement>('.pv-in');
   const dockEl = document.getElementById('dock')!;
   let dockOn = false, dAcc = 0, prevY = -1;
   const heroEl = document.getElementById('top')!;
@@ -400,6 +401,11 @@ export function start() {
       const on = i === best && bestD < projs[i].h;
       if (on !== projs[i].on) { projs[i].el.classList.toggle('is-on', on); projs[i].on = on; }
     }
+    // l'anteprima compare solo quando a sinistra c'è un progetto: sui titoli dei gruppi la card resta vuota, solo vetro e tessere
+    let pa = 0;
+    for (i = 0; i < projs.length; i++) pa = Math.max(pa, 1 - sstep(0.5, 0.95, Math.abs(projs[i].c - mid) / projs[i].h));
+    if (reduce) pa = 1;
+    if (pvIn && Math.abs(pa - lastPa) > 0.002) { lastPa = pa; pvIn.style.setProperty('--pa', pa.toFixed(3)); }
     let ps = 0;
     if (projs.length > 1) {
       if (mid <= projs[0].c) ps = 0;
