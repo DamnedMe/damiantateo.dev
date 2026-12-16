@@ -11,7 +11,6 @@ import type { Tiles, Tok } from './tiles';
 const HOLD = 0.35;
 const NFORMS = 8;
 const KIND: Record<string, [number, number]> = { rise: [0.97, 0.3], read: [0.86, 0.5], clip: [0.95, 0.55], count: [0.92, 0.4], fill: [0.95, 0.6] };
-const YEAR_WORDS = ['zero', 'uno', 'due', 'tre', 'quattro', 'cinque', 'sei', 'sette', 'otto', 'nove', 'dieci', 'undici', 'dodici', 'tredici', 'quattordici', 'quindici', 'sedici', 'diciassette', 'diciotto', 'diciannove', 'venti'];
 
 type Beat = { el: HTMLElement; b: number; op: number; ty: string | null };
 type Word = { el: HTMLElement; w: number; a: number };
@@ -83,6 +82,7 @@ export function start() {
   {
     const now = new Date(), { year, month } = site.careerStart;
     const yrs = now.getFullYear() - year - (now.getMonth() + 1 < month ? 1 : 0);
+    const YEAR_WORDS = (root.dataset.yw || '').split(',');
     if (yrs >= 1 && yrs < YEAR_WORDS.length) {
       $$('[data-anni]').forEach((el) => {
         const k = el.getAttribute('data-anni');
@@ -102,9 +102,10 @@ export function start() {
   const copy = document.getElementById('copy');
   copy?.addEventListener('click', () => {
     const txt = document.getElementById('mail')?.textContent || '';
+    const label = copy.dataset.label ?? (copy.dataset.label = copy.textContent || '');
     const done = (ok: boolean) => {
-      copy.textContent = ok ? 'Email copiata' : 'Seleziona l’indirizzo e copialo';
-      setTimeout(() => { copy.textContent = 'Copia email'; }, 2400);
+      copy.textContent = (ok ? copy.dataset.ok : copy.dataset.fail) || label;
+      setTimeout(() => { copy.textContent = label; }, 2400);
     };
     try { navigator.clipboard.writeText(txt).then(() => done(true), () => done(false)); } catch { done(false); }
   });
@@ -238,6 +239,17 @@ export function start() {
       if (t) { e.preventDefault(); goTo(t); if (a.closest('.dock')) a.blur(); }
     }),
   );
+
+  /* ---------- cambio lingua: si riparte dalla sezione che si sta guardando ---------- */
+  $$<HTMLAnchorElement>('.js-lang').forEach((a) => {
+    const base = a.getAttribute('href') || '/';
+    a.addEventListener('click', () => {
+      const y = window.scrollY + window.innerHeight * 0.4;
+      let id = '';
+      blocks.forEach((b) => { if (b.el.id && absTop(b.el) <= y) id = b.el.id; });
+      a.href = id && id !== 'top' ? base + '#' + id : base;
+    });
+  });
 
   /* ---------- tutto ciò che nella pagina dipende dallo scroll: stessa posizione, stesso fotogramma ---------- */
   let activeIdx = -1;

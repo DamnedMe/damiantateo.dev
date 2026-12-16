@@ -199,10 +199,11 @@ export type Project = {
 };
 
 /** I due gruppi della sezione progetti, nell'ordine in cui compaiono. */
-export const projectGroups = [
+export type ProjectGroup = { id: Project['group']; kicker: string; title: [string, string]; tag: string; text: string };
+export const projectGroups: ProjectGroup[] = [
   { id: 'clienti', kicker: 'Lavori', title: ['Per', 'clienti'], tag: 'Per un cliente', text: 'Prodotti in produzione, usati ogni giorno da utenti reali.' },
   { id: 'personali', kicker: 'Personali', title: ['Progetti', 'indipendenti'], tag: 'Indipendente', text: 'Li progetto, sviluppo e rilascio da solo, nel tempo libero. Nessun cliente, nessun team: idee che volevo esistessero.' },
-] as const;
+];
 
 export const projects: Project[] = [
   {
@@ -279,14 +280,60 @@ export const projects: Project[] = [
   },
 ];
 
+/** Testi dell'interfaccia e frasi fuori dai dati. La versione inglese è in en.ts, con la stessa forma. */
+export const ui = {
+  lang: 'it',
+  locale: 'it_IT',
+  switchTo: { href: '/en/', code: 'EN', label: 'Read this site in English', lang: 'en' },
+  navAria: 'Navigazione',
+  dockAria: 'Navigazione rapida',
+  dotsAria: 'Scene',
+  themeAria: 'Cambia tema chiaro o scuro',
+  contact: 'Contatti',
+  hero: {
+    leadPre: 'Da oltre',
+    leadPost: 'anni progetto e sviluppo software enterprise: architetture a microservizi, applicazioni web complesse e prodotti potenziati dall’intelligenza artificiale.',
+    cta1: 'Lavoriamo insieme',
+    cta2: 'Guarda i progetti',
+    cue: 'Scorri: le tessere si compongono',
+  },
+  bio: {
+    big: 'Sono uno sviluppatore full-stack con un solido background .NET e un focus crescente sull’intelligenza artificiale dentro i prodotti software.',
+    photoAlt: 'Ritratto di Damian Tateo, con occhiali, camicia bianca e giacca scura',
+    paras: [
+      'Ho lavorato in team agili su prodotti complessi, occupandomi di back-end, front-end, basi dati relazionali e NoSQL, microservizi e DevOps.',
+      'Curo la qualità del codice, la chiarezza dell’architettura e la collaborazione con il team, perché un buon software nasce da entrambe.',
+    ],
+    sectorsLabel: 'Settori in cui ho lavorato',
+    stats: ['anni su prodotti enterprise', 'settori diversi, dal banking all’energia', 'incarichi in consulenza, tra banking e noleggio', 'Italia, disponibile in remoto'],
+  },
+  services: { kicker: 'Servizi', sub: 'Cosa posso fare per la tua azienda, dall’idea al rilascio in produzione.' },
+  ai: { kicker: 'Focus AI' },
+  path: { kicker: 'Percorso', subPost: 'anni su prodotti reali, a contatto con clienti enterprise.', consulting: 'In consulenza', now: 'Adesso' },
+  education: { kicker: 'Formazione' },
+  stack: { kicker: 'Stack', sub: 'Dal database all’interfaccia, fino all’AI. Si legge dal basso.', note: 'In evidenza quello che uso ogni giorno.' },
+  projects: { kicker: 'Progetti', sub: 'Lavori per clienti e progetti miei, costruiti da solo.', one: 'progetto', many: 'progetti' },
+  contacts: {
+    title: 'Lavoriamo insieme.',
+    lead: 'Hai un progetto, un prodotto da costruire o vuoi rafforzare il tuo team? Scrivimi: rispondo entro 24 ore.',
+    copy: 'Copia email',
+    copied: 'Email copiata',
+    copyFail: 'Seleziona l’indirizzo e copialo',
+    footerRole: 'Full-Stack & AI Developer',
+    madeWith: 'Fatto con Astro e Three.js',
+  },
+  knowsAbout: ['.NET', 'C#', 'Angular 22', 'TypeScript', 'Microservizi', 'Intelligenza artificiale', 'LLM'],
+  yearWords: ['zero', 'uno', 'due', 'tre', 'quattro', 'cinque', 'sei', 'sette', 'otto', 'nove', 'dieci', 'undici', 'dodici', 'tredici', 'quattordici', 'quindici', 'sedici', 'diciassette', 'diciotto', 'diciannove', 'venti'],
+};
+export type UI = typeof ui;
+
 /** Anni compiuti dall’inizio della carriera alla data indicata (calcolati anche al momento della build). */
 export function yearsOfExperience(now = new Date()): number {
   const { year, month } = site.careerStart;
   return now.getFullYear() - year - (now.getMonth() + 1 < month ? 1 : 0);
 }
 
-const WORDS = ['zero', 'uno', 'due', 'tre', 'quattro', 'cinque', 'sei', 'sette', 'otto', 'nove', 'dieci', 'undici', 'dodici', 'tredici', 'quattordici', 'quindici', 'sedici', 'diciassette', 'diciotto', 'diciannove', 'venti'];
-export function yearsInWords(n: number, capital = false): string {
-  const w = WORDS[n] ?? String(n);
+export function yearsInWords(n: number, words: string[], capital = false): string {
+  const w = words[n] ?? String(n);
   return capital ? w.charAt(0).toUpperCase() + w.slice(1) : w;
 }

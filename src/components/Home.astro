@@ -1,0 +1,34 @@
+---
+import Base from '../layouts/Base.astro';
+import Chrome from './Chrome.astro';
+import Hero from './Hero.astro';
+import Manifesto from './Manifesto.astro';
+import Bio from './Bio.astro';
+import Servizi from './Servizi.astro';
+import FocusAI from './FocusAI.astro';
+import Percorso from './Percorso.astro';
+import Formazione from './Formazione.astro';
+import Stack from './Stack.astro';
+import Progetti from './Progetti.astro';
+import Contatti from './Contatti.astro';
+---
+<Base>
+  <canvas id="scene" aria-hidden="true"></canvas>
+  <Chrome />
+  <main>
+    <Hero />
+    <Manifesto />
+    <Bio />
+    <Servizi />
+    <FocusAI />
+    <Percorso />
+    <Formazione />
+    <Stack />
+    <Progetti />
+    <Contatti />
+  </main>
+  <script>
+    import { start } from '../scripts/main';
+    start();
+  </script>
+</Base>

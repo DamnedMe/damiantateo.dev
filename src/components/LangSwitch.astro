@@ -1,0 +1,8 @@
+---
+// Passa all'altra lingua: stessa forma del pulsante del tema, con la sigla al posto dell'icona.
+// main.ts aggiunge al link la sezione in vista, così si riparte dallo stesso punto.
+import { getContent } from '../data/i18n';
+const { ui } = getContent(Astro.currentLocale);
+const s = ui.switchTo;
+---
+<a class="btn btn-icon btn-lang js-lang" href={s.href} hreflang={s.lang} lang={s.lang} aria-label={s.label} title={s.label}>{s.code}</a>
