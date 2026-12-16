@@ -213,7 +213,7 @@ export const projects: Project[] = [
     shot: {
       dark: '/img/prev-vistaapp-dark.webp',
       light: '/img/prev-vistaapp-light.webp',
-      alt: 'VistaApp: le pagine Giochi, Libri e Test dell’app, una sopra l’altra',
+      alt: 'VistaApp: la dashboard di amministrazione e le pagine Test, Libri e Giochi, una sopra l’altra',
       w: 1600,
       h: 1000,
     },
