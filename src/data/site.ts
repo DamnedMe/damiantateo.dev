@@ -56,7 +56,7 @@ export const sectors = [
 export const services = [
   {
     title: 'Sviluppo full-stack web',
-    text: 'Applicazioni web moderne, dall’API all’interfaccia: back-end .NET, front-end Angular o React, basi dati relazionali e documentali.',
+    text: 'Applicazioni web moderne, dall’API all’interfaccia: back-end .NET, front-end Angular 22 o React, basi dati relazionali e documentali.',
   },
   {
     title: 'Architetture e API a microservizi',
@@ -153,8 +153,8 @@ export const jobs: Job[] = [
     period: 'ott 2023 → mag 2026',
     where: ['Settore produzione · Full-remote'],
     title: '.NET Full-Stack Developer',
-    text: 'API back-end su più servizi che comunicano tra loro, microservizi .NET 10 con SQL e NoSQL, front-end Angular. Code review, performance e mentoring dei profili junior.',
-    tags: '.NET 10 · Angular · SQL Server · MongoDB · GraphQL · RabbitMQ · Docker',
+    text: 'API back-end su più servizi che comunicano tra loro, microservizi .NET 10 con SQL e NoSQL, front-end Angular 22. Code review, performance e mentoring dei profili junior.',
+    tags: '.NET 10 · Angular 22 · SQL Server · MongoDB · GraphQL · RabbitMQ · Docker',
   },
   {
     year: '2026',
@@ -163,7 +163,7 @@ export const jobs: Job[] = [
     badge: 'adesso',
     title: '.NET Senior Full-Stack Developer',
     text: 'Sviluppo full-stack in Agile su un CRM avanzato attivo su tutto il territorio nazionale, con gli strumenti AI più recenti (Cursor, Claude Code).',
-    tags: 'C# · .NET · Angular · TypeScript · AI / LLM · SQL Server · Clean Architecture',
+    tags: 'C# · .NET · Angular 22 · TypeScript · AI / LLM · SQL Server · Clean Architecture',
   },
 ];
 
@@ -178,7 +178,7 @@ export const education = [
 export const stack = [
   { name: 'Dati', main: ['SQL Server', 'MongoDB'], rest: ['EF Core', 'Dapper', 'LinQ', 'GraphQL'] },
   { name: 'Linguaggi', main: ['C#', 'TypeScript'], rest: ['JavaScript', 'SQL', 'HTML', 'CSS', 'VB.NET', 'C++'] },
-  { name: 'Framework & UI', main: ['.NET 10', 'Angular'], rest: ['ASP.NET', 'React', 'Razor', 'Bootstrap', 'jQuery'] },
+  { name: 'Framework & UI', main: ['.NET 10', 'Angular 22'], rest: ['ASP.NET', 'React', 'Razor', 'Bootstrap', 'jQuery'] },
   { name: 'Architettura', main: ['Microservizi', 'Agile / Scrum'], rest: ['REST API', 'messaging con RabbitMQ'] },
   { name: 'DevOps & tooling', main: [], rest: ['Docker', 'Azure DevOps', 'Git', 'Postman', 'Jira', 'Visual Studio'] },
   { name: 'AI', main: ['Sviluppo assistito da AI'], rest: ['integrazione di LLM', 'prompt engineering', 'agenti e automazioni'] },
