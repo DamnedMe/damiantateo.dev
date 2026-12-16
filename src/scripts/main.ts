@@ -251,6 +251,36 @@ export function start() {
     });
   });
 
+  /* ---------- in alto a sinistra: il nome della sezione in vista, che scorre come le cifre dei contatori ---------- */
+  const brands = $$('.brand').map((a) => ({ t: a.querySelector<HTMLElement>('.brand-t'), labels: (a.getAttribute('data-labels') || '').split(',') }));
+  let brandIdx = 0;
+  function setBrand(i: number) {
+    if (i === brandIdx) return;
+    const dir = i > brandIdx ? 1 : -1;
+    brandIdx = i;
+    brands.forEach(({ t, labels }) => {
+      if (!t || !labels[i]) return;
+      const [n, label] = labels[i].includes('|') ? labels[i].split('|') : ['', labels[i]];
+      const next = document.createElement('span');
+      next.className = 'brand-s';
+      if (n) { const k = document.createElement('span'); k.className = 'kn'; k.textContent = n; next.appendChild(k); }
+      next.appendChild(document.createTextNode(label));
+      const old = [...t.children] as HTMLElement[];
+      if (reduce) { t.replaceChildren(next); return; }
+      next.style.transform = `translate3d(0,${dir * 110}%,0)`;
+      next.style.opacity = '0';
+      t.appendChild(next);
+      void next.offsetWidth;
+      next.style.transform = '';
+      next.style.opacity = '';
+      old.forEach((o) => {
+        o.style.transform = `translate3d(0,${-dir * 110}%,0)`;
+        o.style.opacity = '0';
+        setTimeout(() => { if (o.parentNode === t) t.removeChild(o); }, 520);
+      });
+    });
+  }
+
   /* ---------- tutto ciò che nella pagina dipende dallo scroll: stessa posizione, stesso fotogramma ---------- */
   let activeIdx = -1;
   const setVar = (it: Item, name: string, v: string) => { if (it.last !== v) { it.el.style.setProperty(name, v); it.last = v; } };
@@ -384,6 +414,7 @@ export function start() {
     if (act !== activeIdx) {
       activeIdx = act;
       navLinks.forEach((a) => a.classList.toggle('on', +(a.getAttribute('data-i') || -1) === act));
+      setBrand(act);
     }
     progEl.style.transform = 'scaleX(' + (y / maxScroll).toFixed(4) + ')';
 

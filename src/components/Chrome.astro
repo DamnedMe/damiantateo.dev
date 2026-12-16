@@ -2,13 +2,14 @@
 // Barra compatta che compare risalendo, indice laterale a tessere e barra di avanzamento su mobile.
 import Icon from './Icon.astro';
 import LangSwitch from './LangSwitch.astro';
+import Brand from './Brand.astro';
 import { getContent } from '../data/i18n';
-const { nav, dots, site, ui } = getContent(Astro.currentLocale);
+const { nav, dots, ui } = getContent(Astro.currentLocale);
 ---
 <div class="prog" id="prog" aria-hidden="true"></div>
 <div class="dock-wrap">
   <nav class="dock panel" id="dock" aria-label={ui.dockAria}>
-    <a class="brand" href="#top"><i class="mark mark-on"></i>{site.name}</a>
+    <Brand />
     <div class="nav">
       {nav.map((n) => <a href={n.href} data-i={n.i}>{n.label}</a>)}
     </div>
