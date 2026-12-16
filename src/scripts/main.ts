@@ -10,7 +10,7 @@ import type { Tiles, Tok } from './tiles';
 
 const HOLD = 0.35;
 const NFORMS = 8;
-const KIND: Record<string, [number, number]> = { rise: [0.97, 0.3], read: [0.86, 0.5], clip: [0.95, 0.55], count: [0.92, 0.4] };
+const KIND: Record<string, [number, number]> = { rise: [0.97, 0.3], read: [0.86, 0.5], clip: [0.95, 0.55], count: [0.92, 0.4], fill: [0.95, 0.6] };
 const YEAR_WORDS = ['zero', 'uno', 'due', 'tre', 'quattro', 'cinque', 'sei', 'sette', 'otto', 'nove', 'dieci', 'undici', 'dodici', 'tredici', 'quattordici', 'quindici', 'sedici', 'diciassette', 'diciotto', 'diciannove', 'venti'];
 
 type Beat = { el: HTMLElement; b: number; op: number; ty: string | null };
@@ -262,7 +262,7 @@ export function start() {
           const k = KIND[it.kind] || KIND.rise;
           const top = Math.min(it.top, maxScroll + vh * (k[0] - k[1])); // tutto si completa anche a fine pagina
           p = clamp((y + vh * k[0] - top) / (vh * k[1]), 0, 1);
-          if (it.kind === 'rise' || it.kind === 'clip') p = easeOut(p);
+          if (it.kind === 'rise' || it.kind === 'clip' || it.kind === 'fill') p = easeOut(p);
           if (it.kind === 'count') {
             const n = String(Math.round(it.to * easeOut(p)));
             if (it.last !== n) { it.el.textContent = n; it.last = n; }

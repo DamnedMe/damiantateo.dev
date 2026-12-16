@@ -17,9 +17,14 @@ const markClass = { on: 'mark mark-on', off: 'mark', o: 'mark mark-o' } as const
       <p class="sub" data-m="rise">Lavori per clienti e progetti miei, costruiti da solo.</p>
       <div class="projs">
         {projects.map((p, i) => (<>
-          {groupAt(i) && <header class="proj-group" data-m="rise"><h3 class="proj-group-t"><i class="mark mark-on"></i>{groupAt(i)!.title}</h3><p class="proj-group-d">{groupAt(i)!.text}</p></header>}
+          {groupAt(i) && (() => { const g = groupAt(i)!, gi = projectGroups.indexOf(g), n = projects.filter((q) => q.group === g.id).length; return (
+            <header class="proj-group" data-m="fill">
+              <p class="proj-group-k label"><i class="mark mark-on"></i><span class="kn">{String(gi + 1).padStart(2, '0')} / {String(projectGroups.length).padStart(2, '0')}</span>{g.kicker} · {n} {n === 1 ? 'progetto' : 'progetti'}</p>
+              <h3 class="proj-group-t" aria-label={g.title.join(' ')}><span aria-hidden="true">{g.title[0]}</span><span aria-hidden="true">{g.title[1]}</span></h3>
+              <p class="proj-group-d">{g.text}</p>
+            </header>); })()}
           <article class="proj">
-            <p class="proj-head"><span class="label">{String(i + 1).padStart(2, '0')}</span><span class="chip"><i class={markClass[p.status.mark]}></i>{p.status.label}</span></p>
+            <p class="proj-head"><span class="label">{String(i + 1).padStart(2, '0')}</span><span class="chip"><i class={markClass[p.status.mark]}></i>{p.status.label}</span><span class={p.group === 'personali' ? 'proj-kind proj-kind-solo' : 'proj-kind'}>{projectGroups.find((g) => g.id === p.group)!.tag}</span></p>
             <h3 class="proj-name">{p.name}</h3>
             {p.shot && ('src' in p.shot
               ? <figure class="proj-shot"><img src={p.shot.src} alt={p.shot.alt} width={p.shot.w} height={p.shot.h} loading="lazy" decoding="async"></figure>
