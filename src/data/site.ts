@@ -299,7 +299,7 @@ export const ui = {
   },
   bio: {
     big: 'Sono uno sviluppatore full-stack con un solido background .NET e un focus crescente sull’intelligenza artificiale dentro i prodotti software.',
-    photoAlt: 'Ritratto di Damian Tateo, di profilo, con camicia bianca e giacca scura',
+    photoAlt: 'Ritratto di Damian Tateo, con occhiali, camicia bianca e giacca scura',
     paras: [
       'Ho lavorato in team agili su prodotti complessi, occupandomi di back-end, front-end, basi dati relazionali e NoSQL, microservizi e DevOps.',
       'Curo la qualità del codice, la chiarezza dell’architettura e la collaborazione con il team, perché un buon software nasce da entrambe.',

@@ -236,7 +236,7 @@ export const ui: UI = {
   },
   bio: {
     big: 'I’m a full-stack developer with a solid .NET background and a growing focus on artificial intelligence inside software products.',
-    photoAlt: 'Portrait of Damian Tateo, in profile, wearing a white shirt and a dark jacket',
+    photoAlt: 'Portrait of Damian Tateo, with glasses, a white shirt and a dark jacket',
     paras: [
       'I’ve worked in agile teams on complex products, across back end, front end, relational and NoSQL databases, microservices and DevOps.',
       'I care about code quality, a clear architecture and working well with the team, because good software needs both.',
