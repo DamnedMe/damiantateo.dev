@@ -206,6 +206,20 @@ export const projects: Project[] = [
     links: [{ kind: 'site', href: 'https://insideautorent.it/', label: 'insideautorent.it' }],
   },
   {
+    name: 'VistaApp',
+    status: { label: 'Live', mark: 'on' },
+    text: 'Web app per il test della vista e il training visivo con gli occhialini rosso/blu, a supporto della terapia dell’ambliopia. In produzione con utenti reali: giochi e libri calibrati sui colori di ciascuno, area per i medici, abbonamento Pro con pagamenti online, cinque lingue.',
+    tags: 'Web app · React · Supabase · Stripe',
+    shot: {
+      dark: '/img/prev-vistaapp-dark.webp',
+      light: '/img/prev-vistaapp-light.webp',
+      alt: 'VistaApp: la home con la mascotte Ondi e i pulsanti per i giochi e per i test della vista',
+      w: 1280,
+      h: 800,
+    },
+    links: [{ kind: 'site', href: 'https://vistaapp.it/', label: 'vistaapp.it' }],
+  },
+  {
     name: 'Ideal',
     status: { label: 'Beta', mark: 'off' },
     text: 'Un IDE desktop open source per sviluppatori .NET: worktree, editor, Azure e SQL in un posto solo, più un client mobile (Ideal-eco), da scaricare dal sito, per lavorare anche dal telefono.',
