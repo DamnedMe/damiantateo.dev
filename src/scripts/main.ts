@@ -134,8 +134,7 @@ export function start() {
   let cvT = -1;
   $$('.cv-list a[download]').forEach((a) => a.addEventListener('click', () => { if (!reduce) P[CVF].u = 1; }));
   const slides = $$('.pv-s');
-  let lastPs = -1, lastPa = -1;
-  const pvIn = document.querySelector<HTMLElement>('.pv-in');
+  let lastPs = -1;
   const dockEl = document.getElementById('dock')!;
   let dockOn = false, dAcc = 0, prevY = -1;
   const heroEl = document.getElementById('top')!;
@@ -403,18 +402,8 @@ export function start() {
       const on = i === best && bestD < projs[i].h;
       if (on !== projs[i].on) { projs[i].el.classList.toggle('is-on', on); projs[i].on = on; }
     }
-    // l'anteprima compare solo quando a sinistra c'è un progetto: sui titoli dei gruppi la card resta vuota, solo vetro e tessere
-    let pa = 0;
-    for (i = 0; i < projs.length; i++) pa = Math.max(pa, 1 - sstep(0.5, 0.95, Math.abs(projs[i].c - mid) / projs[i].h));
-    if (reduce) pa = 1;
-    if (pvIn && Math.abs(pa - lastPa) > 0.002) { lastPa = pa; pvIn.style.setProperty('--pa', pa.toFixed(3)); }
-    let ps = 0;
-    if (projs.length > 1) {
-      if (mid <= projs[0].c) ps = 0;
-      else if (mid >= projs[projs.length - 1].c) ps = projs.length - 1;
-      else for (i = 0; i < projs.length - 1; i++) if (mid < projs[i + 1].c) { ps = i + (mid - projs[i].c) / (projs[i + 1].c - projs[i].c); break; }
-    }
-    // il tamburo conta anche i titoli dei gruppi: sul titolo è a fuoco un pannello vuoto, poi ruota sul progetto
+    // tamburo e pellicola contano anche i titoli dei gruppi: sul titolo è a fuoco un pannello vuoto,
+    // poi entrambi scorrono insieme sul progetto, che arriva già con la sua schermata
     let ds = 0;
     const ns = slots.length;
     if (ns > 1) {
@@ -425,9 +414,9 @@ export function start() {
     P[6].s = ds;
     P[6].se = ds;
     P[6].o = ds / Math.max(1, ns - 1);
-    if (ps !== lastPs) {
-      lastPs = ps;
-      for (i = 0; i < slides.length; i++) slides[i].style.transform = 'translate3d(0,' + ((i - ps) * 104).toFixed(2) + '%,0)';
+    if (ds !== lastPs) {
+      lastPs = ds;
+      for (i = 0; i < slides.length; i++) slides[i].style.transform = 'translate3d(0,' + ((i - ds) * 104).toFixed(2) + '%,0)';
     }
 
     // curriculum: l'impulso del download si spegne da solo, nel tempo

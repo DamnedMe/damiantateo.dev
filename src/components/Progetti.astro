@@ -1,6 +1,6 @@
 ---
 // 06 · Progetti: indice tipografico. È a fuoco il progetto al centro dello schermo;
-// su desktop l'anteprima resta ferma a destra e scorre come una pellicola.
+// su desktop l'anteprima resta ferma a destra e scorre come una pellicola, con un fotogramma vuoto per ogni titolo di gruppo.
 import Kicker from './Kicker.astro';
 import Icon from './Icon.astro';
 import { getContent } from '../data/i18n';
@@ -43,11 +43,11 @@ const markClass = { on: 'mark mark-on', off: 'mark', o: 'mark mark-o' } as const
       </div>
     </div>
     <div class="pv-col" aria-hidden="true"><div class="pv-stick"><div class="pv panel"><div class="pv-in">
-      {projects.map((p) => !p.shot
+      {projects.map((p, i) => [groupAt(i) && <div class="pv-s pv-gap"></div>, !p.shot
         ? <div class="pv-s pv-ph"><span class="pv-n">{p.name}</span><span class="label">{p.placeholder}</span></div>
         : 'src' in p.shot
           ? <div class="pv-s"><img src={p.shot.src} alt="" width={p.shot.w} height={p.shot.h} loading="lazy" decoding="async"></div>
-          : <div class={isWide(p.shot) ? 'pv-s pv-wide' : 'pv-s'}><img class="only-dark" src={p.shot.dark} alt="" width={p.shot.w} height={p.shot.h} loading="lazy" decoding="async"><img class="only-light" src={p.shot.light} alt="" width={p.shot.w} height={p.shot.h} loading="lazy" decoding="async"></div>)}
+          : <div class={isWide(p.shot) ? 'pv-s pv-wide' : 'pv-s'}><img class="only-dark" src={p.shot.dark} alt="" width={p.shot.w} height={p.shot.h} loading="lazy" decoding="async"><img class="only-light" src={p.shot.light} alt="" width={p.shot.w} height={p.shot.h} loading="lazy" decoding="async"></div>])}
     </div></div></div></div>
   </div>
 </section>
