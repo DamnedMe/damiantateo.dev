@@ -295,6 +295,11 @@ main{position:relative;z-index:2;overflow-x:clip}
 
 /* progetti: un indice, non una griglia di schede. È a fuoco il progetto al centro dello schermo. */
 .projs{margin-top:var(--s-7)}
+.proj-group{padding:var(--s-8) 0 var(--s-5);border-top:1px solid var(--line)}
+.proj-group:first-child{padding-top:var(--s-5)}
+.proj-group-t{display:flex;align-items:center;gap:var(--s-3);font-size:var(--fs-3);line-height:1.25;font-weight:600;font-stretch:110%;letter-spacing:-.01em}
+.proj-group-d{color:var(--muted);max-width:46ch;margin-top:var(--s-2);text-wrap:pretty}
+.proj-group + .proj{border-top:0}
 .proj{padding:var(--s-7) 0;border-top:1px solid var(--line);opacity:calc(.2 + var(--f,1) * .8)}
 @media (min-width:900px){ .proj{padding:9svh 0} }
 .proj-head{display:flex;align-items:center;gap:var(--s-4)}
