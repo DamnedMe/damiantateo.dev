@@ -313,6 +313,8 @@ main{position:relative;z-index:2;overflow-x:clip}
 .cv-dl svg{width:15px;height:15px}
 .cvs .ticks{margin-top:var(--s-5)}
 .cvs .pane{align-self:center}
+/* ogni tappa dura quasi una schermata di scroll: le anteprime hanno il tempo di farsi guardare */
+.cvs{--beat:96svh}
 /* anteprima della prima pagina: una per battuta, sopra il foglio di tessere scelto */
 .cv-pv{display:none}
 .js .cv-pv{display:grid;place-items:center;pointer-events:none}
