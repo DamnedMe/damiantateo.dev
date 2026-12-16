@@ -306,6 +306,13 @@ main{position:relative;z-index:2;overflow-x:clip}
 @media (min-width:560px){ .cv-list li{grid-template-columns:minmax(0,1fr) auto;gap:var(--s-5)} }
 .cv-list h3{font-size:var(--fs-3);line-height:1.25;font-weight:600;font-stretch:110%;letter-spacing:-.01em}
 .cv-list p{font-size:var(--fs-1);color:var(--muted);margin-top:2px}
+.cv-list h3{display:flex;align-items:center}
+.cv-list .mark{width:0;margin-right:0;opacity:0;background:var(--accent);transition:width .45s var(--ease),margin-right .45s var(--ease),opacity .3s}
+.js .cv-list h3{font-stretch:100%;transition:font-stretch .45s var(--ease)}
+.js .cv-list li.is-on h3{font-stretch:122%}
+.js .cv-list li.is-on .mark{width:8px;margin-right:10px;opacity:1}
+.js .cv-list li p,.js .cv-list li .cv-dl{transition:opacity .35s}
+.js .cv-list li:not(.is-on) p{opacity:.72}
 .cv-dl{display:flex;gap:var(--s-2)}
 .cv-dl .btn{gap:6px;min-width:76px}
 .cv-dl svg{width:15px;height:15px}
@@ -391,6 +398,8 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:var(--s-2) var(--s-5);justify-conte
 .measuring .beat,.measuring [data-m]{transform:none!important}
 .js .wd.on-m{font-stretch:112%}
 .js .proj.on-m .proj-name{font-stretch:112%;transform:none}
+.js .cv-list li.on-m h3{font-stretch:122%}
+.js .cv-list li.on-m .mark{width:8px;margin-right:10px}
 
 /* ---------- chi preferisce meno movimento: niente scene fissate, tutto composto e leggibile in colonna ---------- */
 .reduce .scene{height:auto}
