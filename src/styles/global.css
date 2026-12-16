@@ -34,7 +34,7 @@
 
   --gutter:24px;
   --bar-h:62px;
-  --beat:52svh;     /* scroll necessario per una battuta di una scena fissata */
+  --beat:66svh;     /* scroll necessario per una battuta di una scena fissata: abbastanza da godersi ogni animazione */
   --stage:.34;      /* su mobile: quota di schermo riservata alle tessere, sopra il testo */
   --ease:cubic-bezier(.2,.8,.2,1);
   color-scheme:light;
