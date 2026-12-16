@@ -3,11 +3,12 @@
 import Kicker from './Kicker.astro';
 import Ticks from './Ticks.astro';
 import Read from './Read.astro';
-import { ai } from '../data/site';
+import { getContent } from '../data/i18n';
+const { ai, ui } = getContent(Astro.currentLocale);
 ---
 <section class="scene" id="focus-ai" data-sec data-form="3" data-steps={ai.groups.length + 1}>
   <div class="pin"><div class="wrap grid"><div class="pane pane-c">
-    <Kicker n="03" label="Focus AI" />
+    <Kicker n="03" label={ui.ai.kicker} />
     <div class="beats ai-beats">
       <div class="beat" data-b="0">
         <Read class="ai-t" text={ai.title} />

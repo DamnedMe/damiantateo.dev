@@ -1,11 +1,12 @@
 ---
 // 01 · Chi sono: il manifesto, una parola per battuta
 import Kicker from './Kicker.astro';
-import { manifesto } from '../data/site';
+import { getContent } from '../data/i18n';
+const { manifesto, nav } = getContent(Astro.currentLocale);
 ---
 <section class="scene" id="chi-sono" data-sec data-form="1" data-steps={manifesto.words.length}>
   <div class="pin"><div class="wrap grid"><div class="pane pane-l">
-    <Kicker n="01" label="Chi sono" />
+    <Kicker n="01" label={nav[0].label} />
     <p class="mani-pre">{manifesto.pre}</p>
     <p class="mani">
       {manifesto.words.map((w, i) => <span class="wd" data-w={i}>{w}</span>)}

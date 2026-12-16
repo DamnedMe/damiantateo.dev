@@ -3,7 +3,8 @@
 // su desktop l'anteprima resta ferma a destra e scorre come una pellicola.
 import Kicker from './Kicker.astro';
 import Icon from './Icon.astro';
-import { projects, projectGroups } from '../data/site';
+import { getContent } from '../data/i18n';
+const { projects, projectGroups, ui } = getContent(Astro.currentLocale);
 /** Le anteprime più larghe del 16:10 (EpicFeed) si mostrano intere, non ritagliate. */
 const isWide = (s: { w: number; h: number }) => s.w / s.h > 1.7;
 /** Il titolo del gruppo compare prima del primo progetto di quel gruppo. */
@@ -13,13 +14,13 @@ const markClass = { on: 'mark mark-on', off: 'mark', o: 'mark mark-o' } as const
 <section class="flow" id="progetti" data-sec data-form="6">
   <div class="wrap grid">
     <div class="col">
-      <Kicker n="06" label="Progetti" rise />
-      <p class="sub" data-m="rise">Lavori per clienti e progetti miei, costruiti da solo.</p>
+      <Kicker n="06" label={ui.projects.kicker} rise />
+      <p class="sub" data-m="rise">{ui.projects.sub}</p>
       <div class="projs">
         {projects.map((p, i) => (<>
           {groupAt(i) && (() => { const g = groupAt(i)!, gi = projectGroups.indexOf(g), n = projects.filter((q) => q.group === g.id).length; return (
             <header class="proj-group" data-m="fill">
-              <p class="proj-group-k label"><i class="mark mark-on"></i><span class="kn">{String(gi + 1).padStart(2, '0')} / {String(projectGroups.length).padStart(2, '0')}</span>{g.kicker} · {n} {n === 1 ? 'progetto' : 'progetti'}</p>
+              <p class="proj-group-k label"><i class="mark mark-on"></i><span class="kn">{String(gi + 1).padStart(2, '0')} / {String(projectGroups.length).padStart(2, '0')}</span>{g.kicker} · {n} {n === 1 ? ui.projects.one : ui.projects.many}</p>
               <h3 class="proj-group-t" aria-label={g.title.join(' ')}><span aria-hidden="true">{g.title[0]}</span><span aria-hidden="true">{g.title[1]}</span></h3>
               <p class="proj-group-d">{g.text}</p>
             </header>); })()}

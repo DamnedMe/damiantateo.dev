@@ -2,7 +2,10 @@
 import '@fontsource-variable/archivo/wdth.css';
 import '../styles/global.css';
 import fontLatin from '@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2?url';
-import { site } from '../data/site';
+import { getContent, langs, pathFor } from '../data/i18n';
+
+const { site, ui } = getContent(Astro.currentLocale);
+const alternates = langs.map((l) => ({ lang: l, href: new URL(pathFor(l), site.url).href }));
 
 const canonical = new URL(Astro.url.pathname, site.url).href;
 const ogImage = new URL('/og.png', site.url).href;
@@ -15,24 +18,28 @@ const person = {
   email: `mailto:${site.email}`,
   address: { '@type': 'PostalAddress', addressLocality: 'Bari', addressCountry: 'IT' },
   sameAs: [site.linkedin, site.github],
-  knowsAbout: ['.NET', 'C#', 'Angular 22', 'TypeScript', 'Microservizi', 'Intelligenza artificiale', 'LLM'],
+  knowsAbout: ui.knowsAbout,
+  description: site.description,
 };
 ---
 <!doctype html>
-<html lang="it">
+<html lang={ui.lang} data-yw={ui.yearWords.join(',')}>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{site.title}</title>
 <meta name="description" content={site.description}>
 <link rel="canonical" href={canonical}>
+{alternates.map((a) => <link rel="alternate" hreflang={a.lang} href={a.href}>)}
+<link rel="alternate" hreflang="x-default" href={alternates[0].href}>
 <meta name="author" content={site.name}>
 <meta name="theme-color" content="#e7eaed" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#090b0e" media="(prefers-color-scheme: dark)">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <meta property="og:type" content="profile">
-<meta property="og:locale" content="it_IT">
+<meta property="og:locale" content={ui.locale}>
+{langs.filter((l) => l !== ui.lang).map((l) => <meta property="og:locale:alternate" content={getContent(l).ui.locale}>)}
 <meta property="og:site_name" content={site.name}>
 <meta property="og:title" content={site.title}>
 <meta property="og:description" content={site.description}>
