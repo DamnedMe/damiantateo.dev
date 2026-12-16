@@ -127,12 +127,15 @@ export function start() {
   });
   const items: Item[] = $$('[data-m]').map((el) => ({ el, kind: el.getAttribute('data-m') || 'rise', top: 0, h: 0, last: null, to: +(el.getAttribute('data-to') || 0) }));
   const projs: Proj[] = $$('.proj').map((el) => ({ el, c: 0, h: 1, f: -1, on: false }));
+  // posti del tamburo delle tessere: ogni titolo di gruppo ha il suo pannello (vuoto), poi uno per progetto
+  const slots: { el: HTMLElement; c: number }[] = $$('.proj-group, .proj').map((el) => ({ el, c: 0 }));
   const bands: Band[] = $$('.band-track').map((el) => ({ el, dir: +(el.getAttribute('data-band') || 1), top: 0, w: 0, last: null }));
   // curriculum: al download il foglio dà un colpo e la tessera colorata cade e torna su (P.u, da 1 a 0)
   let cvT = -1;
   $$('.cv-list a[download]').forEach((a) => a.addEventListener('click', () => { if (!reduce) P[CVF].u = 1; }));
   const slides = $$('.pv-s');
-  let lastPs = -1;
+  let lastPs = -1, lastPa = -1;
+  const pvIn = document.querySelector<HTMLElement>('.pv-in');
   const dockEl = document.getElementById('dock')!;
   let dockOn = false, dAcc = 0, prevY = -1;
   const heroEl = document.getElementById('top')!;
@@ -162,6 +165,7 @@ export function start() {
     scenes.forEach((sc) => { sc.top = absTop(sc.el); sc.range = Math.max(1, sc.el.offsetHeight - sc.pin.offsetHeight); });
     items.forEach((it) => { it.top = absTop(it.el); it.h = it.el.offsetHeight; });
     projs.forEach((p) => { p.h = p.el.offsetHeight; p.c = absTop(p.el) + p.h / 2; });
+    slots.forEach((p) => { p.c = absTop(p.el) + p.el.offsetHeight / 2; });
     bands.forEach((b) => { b.top = absTop(b.el.parentElement); b.w = b.el.offsetWidth; b.last = null; });
     // curriculum su mobile: l'anteprima occupa lo spazio libero sopra il testo della scena, non di più
     const cvPane = document.querySelector<HTMLElement>('.cvs .pane'), cvPin = cvPane?.closest<HTMLElement>('.pin');
@@ -215,7 +219,7 @@ export function start() {
     }
     const st = sceneOf(5);
     if (st) for (let i = 0; i < st.steps; i++) push(5, lineEnd(st.el.querySelector('.wd[data-w="' + i + '"]'), st, 0.6));
-    $$('.proj-name').forEach((n) => push(6, lineEnd(n, null, 0.5)));
+    slots.forEach((sl) => push(6, lineEnd(sl.el.querySelector('.proj-name, .proj-group-t span:last-child'), null, 0.5)));
     // curriculum: accanto al titolo quando si vedono i tre fogli, accanto al formato scelto nelle battute di mezzo
     const cvs = sceneOf(CVF);
     if (cvs) {
@@ -399,15 +403,28 @@ export function start() {
       const on = i === best && bestD < projs[i].h;
       if (on !== projs[i].on) { projs[i].el.classList.toggle('is-on', on); projs[i].on = on; }
     }
+    // l'anteprima compare solo quando a sinistra c'è un progetto: sui titoli dei gruppi la card resta vuota, solo vetro e tessere
+    let pa = 0;
+    for (i = 0; i < projs.length; i++) pa = Math.max(pa, 1 - sstep(0.5, 0.95, Math.abs(projs[i].c - mid) / projs[i].h));
+    if (reduce) pa = 1;
+    if (pvIn && Math.abs(pa - lastPa) > 0.002) { lastPa = pa; pvIn.style.setProperty('--pa', pa.toFixed(3)); }
     let ps = 0;
     if (projs.length > 1) {
       if (mid <= projs[0].c) ps = 0;
       else if (mid >= projs[projs.length - 1].c) ps = projs.length - 1;
       else for (i = 0; i < projs.length - 1; i++) if (mid < projs[i + 1].c) { ps = i + (mid - projs[i].c) / (projs[i + 1].c - projs[i].c); break; }
     }
-    P[6].s = ps;
-    P[6].se = ps;
-    P[6].o = ps / Math.max(1, projs.length - 1);
+    // il tamburo conta anche i titoli dei gruppi: sul titolo è a fuoco un pannello vuoto, poi ruota sul progetto
+    let ds = 0;
+    const ns = slots.length;
+    if (ns > 1) {
+      if (mid <= slots[0].c) ds = 0;
+      else if (mid >= slots[ns - 1].c) ds = ns - 1;
+      else for (i = 0; i < ns - 1; i++) if (mid < slots[i + 1].c) { ds = i + (mid - slots[i].c) / (slots[i + 1].c - slots[i].c); break; }
+    }
+    P[6].s = ds;
+    P[6].se = ds;
+    P[6].o = ds / Math.max(1, ns - 1);
     if (ps !== lastPs) {
       lastPs = ps;
       for (i = 0; i < slides.length; i++) slides[i].style.transform = 'translate3d(0,' + ((i - ps) * 104).toFixed(2) + '%,0)';
