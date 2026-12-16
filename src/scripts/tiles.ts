@@ -41,7 +41,7 @@ export function createTiles(opts: { canvas: HTMLCanvasElement; P: FormState[]; r
   } catch {
     return null;
   }
-  const NP = document.querySelectorAll('.proj').length || 4;
+  const NP = document.querySelectorAll('.proj, .proj-group').length || 4;
   const NCV = document.querySelectorAll('.cv-list li').length || 3;
   const N0 = 48, N = 49, TOK = 48, FOV = 35, CAMZ = 12, TAU = 6.2832;
   const VIEW_H = 2 * Math.tan((FOV * Math.PI) / 360) * CAMZ;
@@ -399,7 +399,7 @@ export function createTiles(opts: { canvas: HTMLCanvasElement; P: FormState[]; r
     forms.forEach((F, k) => { const an = anchors[F.side]; AF[k].x = an.x; AF[k].y = an.y; AF[k].k = F.k * an.k; });
     AFb.forEach((arr, k) => { arr.length = 0; arr.push(AF[k]); });
     if (mobile) {
-      const nProj = document.querySelectorAll('.proj').length || 4;
+      const nProj = document.querySelectorAll('.proj, .proj-group').length || 4;
       for (let k = 1; k <= LAST; k++) {
         const sec = document.querySelector<HTMLElement>('[data-form="' + k + '"][data-steps]');
         const steps = k === 6 ? nProj : k === 7 ? NCV : k === LAST ? 1 : +(sec?.getAttribute('data-steps') || 1), span = steps - 1;
