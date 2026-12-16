@@ -213,9 +213,9 @@ export const projects: Project[] = [
     shot: {
       dark: '/img/prev-vistaapp-dark.webp',
       light: '/img/prev-vistaapp-light.webp',
-      alt: 'VistaApp: la home con la mascotte Ondi e i pulsanti per i giochi e per i test della vista',
-      w: 1280,
-      h: 800,
+      alt: 'VistaApp: le pagine Giochi, Libri e Test dell’app, una sopra l’altra',
+      w: 1600,
+      h: 1000,
     },
     links: [{ kind: 'site', href: 'https://vistaapp.it/', label: 'vistaapp.it' }],
   },
