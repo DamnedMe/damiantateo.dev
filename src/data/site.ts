@@ -200,8 +200,8 @@ export type Project = {
 
 /** I due gruppi della sezione progetti, nell'ordine in cui compaiono. */
 export const projectGroups = [
-  { id: 'clienti', title: 'Per clienti', text: 'Prodotti in produzione, usati ogni giorno da utenti reali.' },
-  { id: 'personali', title: 'Progetti indipendenti', text: 'Li progetto, sviluppo e rilascio da solo, nel tempo libero. Nessun cliente, nessun team: idee che volevo esistessero.' },
+  { id: 'clienti', kicker: 'Lavori', title: ['Per', 'clienti'], tag: 'Per un cliente', text: 'Prodotti in produzione, usati ogni giorno da utenti reali.' },
+  { id: 'personali', kicker: 'Personali', title: ['Progetti', 'indipendenti'], tag: 'Indipendente', text: 'Li progetto, sviluppo e rilascio da solo, nel tempo libero. Nessun cliente, nessun team: idee che volevo esistessero.' },
 ] as const;
 
 export const projects: Project[] = [
