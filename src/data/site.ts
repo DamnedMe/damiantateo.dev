@@ -25,6 +25,7 @@ export const nav = [
   { href: '#percorso', label: 'Percorso', i: 4 },
   { href: '#stack', label: 'Stack', i: 5 },
   { href: '#progetti', label: 'Progetti', i: 6 },
+  { href: '#cv', label: 'CV', i: 7 },
 ];
 
 export const dots = [
@@ -37,6 +38,14 @@ export const dots = [
   { href: '#progetti', label: 'Progetti' },
   { href: '#contatti', label: 'Contatti' },
 ];
+
+/** CV scaricabili (sezione Curriculum): versioni web senza telefono, indirizzo e data di nascita. */
+export const cv = [
+  { id: 'moderno', title: 'Moderno', text: 'Due pagine a colonne, il più comodo da leggere.' },
+  { id: 'europass', title: 'Europass', text: 'Il formato europeo, completo di ogni esperienza.' },
+  { id: 'ats', title: 'Per le aziende', text: 'Una colonna sola, pensato per i sistemi di selezione automatica.' },
+];
+export const cvFile = (id: string, lang: string) => `/cv/damian-tateo-cv-${id}-${lang}.pdf`;
 
 export const manifesto = {
   pre: 'Costruisco software',
@@ -297,6 +306,7 @@ export const ui = {
     leadPost: 'anni progetto e sviluppo software enterprise: architetture a microservizi, applicazioni web complesse e prodotti potenziati dall’intelligenza artificiale.',
     cta1: 'Lavoriamo insieme',
     cta2: 'Guarda i progetti',
+    cta3: 'Scarica il CV',
     cue: 'Scorri: le tessere si compongono',
   },
   bio: {
@@ -315,6 +325,7 @@ export const ui = {
   education: { kicker: 'Formazione' },
   stack: { kicker: 'Stack', sub: 'Dal database all’interfaccia, fino all’AI. Si legge dal basso.', note: 'In evidenza quello che uso ogni giorno.' },
   projects: { kicker: 'Progetti', sub: 'Lavori per clienti e progetti miei, costruiti da solo.', one: 'progetto', many: 'progetti' },
+  cv: { kicker: 'Curriculum', brand: 'Curriculum', title: 'Il mio CV, nel formato che preferisci.', sub: 'In italiano e in inglese, in PDF.', it: 'Italiano', en: 'English', aria: 'Scarica il CV' },
   contacts: {
     title: 'Lavoriamo insieme.',
     lead: 'Hai un progetto, un prodotto da costruire o vuoi rafforzare il tuo team? Scrivimi: rispondo entro 24 ore.',

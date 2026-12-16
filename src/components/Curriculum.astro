@@ -1,0 +1,28 @@
+---
+// Curriculum: i CV da scaricare, tre formati in due lingue. Stessa forma delle tessere dei contatti (7), prima del finale.
+import Kicker from './Kicker.astro';
+import Icon from './Icon.astro';
+import { getContent } from '../data/i18n';
+import { cvFile } from '../data/site';
+const { cv, ui } = getContent(Astro.currentLocale);
+const order = ui.lang === 'en' ? ['en', 'it'] : ['it', 'en'];
+---
+<section class="flow cv" id="cv" data-sec data-form="7" data-brand>
+  <div class="wrap grid"><div class="col">
+    <Kicker label={ui.cv.kicker} rise />
+    <p class="cv-t" data-m="rise">{ui.cv.title}</p>
+    <p class="cv-sub" data-m="rise">{ui.cv.sub}</p>
+    <ul class="cv-list">
+      {cv.map((c) => (
+        <li data-m="rise">
+          <div><h3>{c.title}</h3><p>{c.text}</p></div>
+          <div class="cv-dl">
+            {order.map((l) => (
+              <a class="btn btn-s" href={cvFile(c.id, l)} download aria-label={`${ui.cv.aria} ${c.title}, ${ui.cv[l as 'it' | 'en']}`} hreflang={l}><Icon name="download" />{l.toUpperCase()}</a>
+            ))}
+          </div>
+        </li>
+      ))}
+    </ul>
+  </div></div>
+</section>
