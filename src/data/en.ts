@@ -35,7 +35,7 @@ export const dots: typeof it.dots = [
 
 export const manifesto: typeof it.manifesto = {
   pre: 'I build software that is',
-  words: ['solid,', 'scalable,', 'intelligent.'],
+  words: ['solid,', 'scalable,', 'smart.'],
   gloss: [
     'Code quality and a clear architecture come first: reviews, refactoring, no shortcuts you end up paying for later.',
     'Microservices, asynchronous messaging, solid API contracts. The product grows one service at a time, without rewriting everything.',
