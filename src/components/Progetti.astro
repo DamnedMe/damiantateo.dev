@@ -4,6 +4,8 @@
 import Kicker from './Kicker.astro';
 import Icon from './Icon.astro';
 import { projects } from '../data/site';
+/** Le anteprime più larghe del 16:10 (EpicFeed) si mostrano intere, non ritagliate. */
+const isWide = (s: { w: number; h: number }) => s.w / s.h > 1.7;
 const markClass = { on: 'mark mark-on', off: 'mark', o: 'mark mark-o' } as const;
 ---
 <section class="flow" id="progetti" data-sec data-form="6">
@@ -18,7 +20,7 @@ const markClass = { on: 'mark mark-on', off: 'mark', o: 'mark mark-o' } as const
             <h3 class="proj-name">{p.name}</h3>
             {p.shot && ('src' in p.shot
               ? <figure class="proj-shot"><img src={p.shot.src} alt={p.shot.alt} width={p.shot.w} height={p.shot.h} loading="lazy" decoding="async"></figure>
-              : <figure class="proj-shot proj-shot-wide"><img class="only-dark" src={p.shot.dark} alt={p.shot.alt} width={p.shot.w} height={p.shot.h} loading="lazy" decoding="async"><img class="only-light" src={p.shot.light} alt="" width={p.shot.w} height={p.shot.h} loading="lazy" decoding="async"></figure>)}
+              : <figure class={isWide(p.shot) ? 'proj-shot proj-shot-wide' : 'proj-shot'}><img class="only-dark" src={p.shot.dark} alt={p.shot.alt} width={p.shot.w} height={p.shot.h} loading="lazy" decoding="async"><img class="only-light" src={p.shot.light} alt="" width={p.shot.w} height={p.shot.h} loading="lazy" decoding="async"></figure>)}
             <p class="proj-desc">{p.text}</p>
             <p class="proj-tags label">{p.tags}</p>
             <p class="proj-links">
@@ -36,7 +38,7 @@ const markClass = { on: 'mark mark-on', off: 'mark', o: 'mark mark-o' } as const
         ? <div class="pv-s pv-ph"><span class="pv-n">{p.name}</span><span class="label">{p.placeholder}</span></div>
         : 'src' in p.shot
           ? <div class="pv-s"><img src={p.shot.src} alt="" width={p.shot.w} height={p.shot.h} loading="lazy" decoding="async"></div>
-          : <div class="pv-s pv-wide"><img class="only-dark" src={p.shot.dark} alt="" width={p.shot.w} height={p.shot.h} loading="lazy" decoding="async"><img class="only-light" src={p.shot.light} alt="" width={p.shot.w} height={p.shot.h} loading="lazy" decoding="async"></div>)}
+          : <div class={isWide(p.shot) ? 'pv-s pv-wide' : 'pv-s'}><img class="only-dark" src={p.shot.dark} alt="" width={p.shot.w} height={p.shot.h} loading="lazy" decoding="async"><img class="only-light" src={p.shot.light} alt="" width={p.shot.w} height={p.shot.h} loading="lazy" decoding="async"></div>)}
     </div></div></div></div>
   </div>
 </section>

@@ -217,13 +217,21 @@ export const projects: Project[] = [
     ],
   },
   {
-    name: 'trillo',
-    status: { label: 'Work in progress', mark: 'o' },
-    text: 'App desktop per il team: chat, chiamate e videochiamate cifrate end-to-end, file, sondaggi, calendario e riunioni. Interfaccia Slint, server self-hosted.',
-    tags: 'Rust · Slint · Cifratura E2E',
-    links: [],
-    note: 'Codice e anteprime al rilascio',
-    placeholder: 'Anteprima al rilascio',
+    name: 'Trillo',
+    status: { label: 'Versione 0.8', mark: 'off' },
+    text: 'App leggera per la messaggistica del team: chat, chiamate e videochiamate cifrate end-to-end con MLS, file, sondaggi, messaggi vocali e calendario delle riunioni. Gira su Windows 11 e Linux, e sul telefono come web app.',
+    tags: 'Rust · Slint · Cifratura E2E · WebAssembly',
+    shot: {
+      dark: '/img/prev-trillo-dark.webp',
+      light: '/img/prev-trillo-light.webp',
+      alt: 'Trillo: la chat di un gruppo con file, messaggio vocale e sondaggio, e i widget della prossima riunione a destra',
+      w: 1280,
+      h: 800,
+    },
+    links: [
+      { kind: 'github', href: 'https://github.com/DamnedMe/trillo', label: 'Trillo su GitHub' },
+      { kind: 'site', href: 'https://github.com/DamnedMe/trillo/releases', label: 'Scarica' },
+    ],
   },
   {
     name: 'EpicFeed',
