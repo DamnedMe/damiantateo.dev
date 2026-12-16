@@ -223,6 +223,8 @@ export const ui: UI = {
   locale: 'en_US',
   switchTo: { href: '/', code: 'IT', label: 'Leggi il sito in italiano', lang: 'it' },
   navAria: 'Navigation',
+  brandTop: 'Portfolio',
+  backToTop: 'Back to top',
   dockAria: 'Quick navigation',
   dotsAria: 'Scenes',
   themeAria: 'Switch between light and dark theme',

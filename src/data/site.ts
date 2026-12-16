@@ -286,6 +286,8 @@ export const ui = {
   locale: 'it_IT',
   switchTo: { href: '/en/', code: 'EN', label: 'Read this site in English', lang: 'en' },
   navAria: 'Navigazione',
+  brandTop: 'Portfolio',
+  backToTop: 'Torna all’inizio',
   dockAria: 'Navigazione rapida',
   dotsAria: 'Scene',
   themeAria: 'Cambia tema chiaro o scuro',
