@@ -186,6 +186,8 @@ export const stack = [
 
 export type Project = {
   name: string;
+  /** Lavoro per un cliente oppure progetto personale indipendente. */
+  group: 'clienti' | 'personali';
   status: { label: string; mark: 'on' | 'off' | 'o' };
   text: string;
   tags: string;
@@ -196,9 +198,16 @@ export type Project = {
   placeholder?: string;
 };
 
+/** I due gruppi della sezione progetti, nell'ordine in cui compaiono. */
+export const projectGroups = [
+  { id: 'clienti', title: 'Per clienti', text: 'Prodotti in produzione, usati ogni giorno da utenti reali.' },
+  { id: 'personali', title: 'Progetti indipendenti', text: 'Li progetto, sviluppo e rilascio da solo, nel tempo libero. Nessun cliente, nessun team: idee che volevo esistessero.' },
+] as const;
+
 export const projects: Project[] = [
   {
     name: 'InsideAuto',
+    group: 'clienti',
     status: { label: 'Live', mark: 'on' },
     text: 'Sito vetrina e piattaforma online per il noleggio e la vendita di auto e moto, con prenotazione del deposito bagagli. Sviluppo full-stack e intero processo di rilascio DevOps.',
     tags: 'Web app · Full-stack · Booking · DevOps',
@@ -207,6 +216,7 @@ export const projects: Project[] = [
   },
   {
     name: 'VistaApp',
+    group: 'clienti',
     status: { label: 'Live', mark: 'on' },
     text: 'Web app per il test della vista e il training visivo con gli occhialini rosso/blu, a supporto della terapia dell’ambliopia. In produzione con utenti reali: giochi e libri calibrati sui colori di ciascuno, area per i medici, abbonamento Pro con pagamenti online, cinque lingue.',
     tags: 'Web app · React · Supabase · Stripe',
@@ -221,6 +231,7 @@ export const projects: Project[] = [
   },
   {
     name: 'Ideal',
+    group: 'personali',
     status: { label: 'Beta', mark: 'off' },
     text: 'Un IDE desktop open source per sviluppatori .NET: worktree, editor, Azure e SQL in un posto solo, più un client mobile (Ideal-eco), da scaricare dal sito, per lavorare anche dal telefono.',
     tags: 'Open source · TypeScript · IDE desktop · Client mobile',
@@ -232,6 +243,7 @@ export const projects: Project[] = [
   },
   {
     name: 'Trillo',
+    group: 'personali',
     status: { label: 'Versione 0.8', mark: 'off' },
     text: 'App leggera per la messaggistica del team: chat, chiamate e videochiamate cifrate end-to-end con MLS, file, sondaggi, messaggi vocali e calendario delle riunioni. Gira su Windows 11 e Linux, e sul telefono come web app.',
     tags: 'Rust · Slint · Cifratura E2E · WebAssembly',
@@ -249,6 +261,7 @@ export const projects: Project[] = [
   },
   {
     name: 'EpicFeed',
+    group: 'personali',
     status: { label: 'Demo online', mark: 'on' },
     text: 'Prende i dati della piattaforma studenti Epicode e li trasforma in un feed in stile TikTok.',
     tags: 'TypeScript · Parser',
