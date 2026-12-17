@@ -21,6 +21,7 @@ export const nav: typeof it.nav = [
   { href: '#stack', label: 'Stack', i: 5 },
   { href: '#progetti', label: 'Projects', i: 6 },
   { href: '#cv', label: 'CV', i: 7 },
+  { href: '#contatti', label: 'Contact', i: 8 },
 ];
 
 export const dots: typeof it.dots = [

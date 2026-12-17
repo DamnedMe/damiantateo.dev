@@ -122,6 +122,9 @@ main{position:relative;z-index:2;overflow-x:clip}
   .nav a{display:inline-flex;align-items:center;min-height:40px;padding:0 var(--s-3);border-radius:var(--r-2);font-size:var(--fs-1);font-weight:500;color:var(--muted);text-decoration:none;transition:color .18s,background-color .18s}
   .nav a:hover{color:var(--ink)}
   .dock .nav a.on{color:var(--ink);background:var(--line)}
+  /* Contatti è una voce come le altre, solo in colore d'accento; il pulsante resta per il mobile, dove il menù non c'è */
+  .nav a.nav-ct,.nav a.nav-ct:hover,.dock .nav a.nav-ct.on{color:var(--accent-ink)}
+  .top-ct{display:none}
 }
 .top{position:absolute;left:0;right:0;top:12px;z-index:3}
 .top-in{display:flex;align-items:center;gap:var(--s-2);min-height:var(--bar-h)}

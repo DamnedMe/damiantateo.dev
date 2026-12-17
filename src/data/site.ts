@@ -26,6 +26,7 @@ export const nav = [
   { href: '#stack', label: 'Stack', i: 5 },
   { href: '#progetti', label: 'Progetti', i: 6 },
   { href: '#cv', label: 'CV', i: 7 },
+  { href: '#contatti', label: 'Contatti', i: 8 },
 ];
 
 export const dots = [
