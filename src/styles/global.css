@@ -98,7 +98,6 @@ main{position:relative;z-index:2;overflow-x:clip}
 .btn-icon{min-height:40px;width:40px;padding:0;border-color:var(--line)}
 .btn-icon svg{width:18px;height:18px}
 .btn-lang{font-size:var(--fs-0);letter-spacing:.04em}
-.actions{display:flex;flex-wrap:wrap;gap:var(--s-3)}
 .chip{display:inline-flex;align-items:center;gap:var(--s-2);min-height:28px;padding:0 10px;border-radius:var(--r-1);border:1px solid var(--line);font-size:var(--fs-0);line-height:1;font-weight:500;color:var(--muted);white-space:nowrap}
 .link{font-size:var(--fs-1);font-weight:600;text-decoration:underline;text-decoration-color:var(--line-strong);text-decoration-thickness:1px;text-underline-offset:5px;transition:text-decoration-color .18s,color .18s}
 .link:hover{color:var(--accent-ink);text-decoration-color:var(--accent-ink)}
@@ -123,6 +122,9 @@ main{position:relative;z-index:2;overflow-x:clip}
   .nav a{display:inline-flex;align-items:center;min-height:40px;padding:0 var(--s-3);border-radius:var(--r-2);font-size:var(--fs-1);font-weight:500;color:var(--muted);text-decoration:none;transition:color .18s,background-color .18s}
   .nav a:hover{color:var(--ink)}
   .dock .nav a.on{color:var(--ink);background:var(--line)}
+  /* Contatti è una voce come le altre, solo in colore d'accento; il pulsante resta per il mobile, dove il menù non c'è */
+  .nav a.nav-ct,.nav a.nav-ct:hover,.dock .nav a.nav-ct.on{color:var(--accent-ink)}
+  .top-ct{display:none}
 }
 .top{position:absolute;left:0;right:0;top:12px;z-index:3}
 .top-in{display:flex;align-items:center;gap:var(--s-2);min-height:var(--bar-h)}
@@ -168,26 +170,7 @@ main{position:relative;z-index:2;overflow-x:clip}
 .js .hero-in{animation:fadein .9s ease .75s both}
 @keyframes fadein{from{opacity:0}}
 /* due azioni con la stessa struttura: etichetta a sinistra, tessera con la freccia a destra */
-.hero .actions{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;margin-top:var(--s-6)}
-@media (min-width:560px){ .hero .actions{display:flex;gap:var(--s-3)} }
-.cta{display:flex;align-items:center;justify-content:space-between;gap:var(--s-5);height:56px;padding:0 8px 0 22px;border-radius:var(--r-2);border:1px solid var(--line-strong);color:var(--ink);font-size:var(--fs-2);font-weight:600;font-stretch:110%;line-height:1;text-decoration:none;white-space:nowrap;transition:background-color .2s,border-color .2s,color .2s}
-.cta .ar{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:var(--r-1);background:var(--line);transition:background-color .2s,color .2s}
-.cta svg{width:16px;height:16px;transition:transform .3s var(--ease)}
-.cta-1{background:var(--ink);border-color:var(--ink);color:var(--bg)}
-.cta-1 .ar{background:var(--accent);color:var(--on-accent)}
-.cta:hover{border-color:var(--ink)}
-.cta-1:hover svg{transform:translate(2px,-2px)}
-.cta-2:hover svg{transform:translateY(3px)}
-.cta-2:hover .ar{background:var(--ink);color:var(--bg)}
 .hero-loc{margin-top:var(--s-5)}
-.hero-cv{display:inline-flex;align-items:center;gap:10px;margin-top:var(--s-4);font-weight:600;color:var(--ink);text-decoration:none}
-.hero-cv .ar{display:grid;place-items:center;width:28px;height:28px;border-radius:8px;background:color-mix(in srgb,var(--ink) 8%,transparent);transition:background .2s,color .2s}
-.hero-cv .ar svg{width:14px;height:14px}
-.hero-cv span:not(.label){background:linear-gradient(currentColor,currentColor) 0 100%/0 1.5px no-repeat;transition:background-size .25s}
-.hero-cv:hover span:not(.label){background-size:100% 1.5px}
-.hero-cv:hover .ar{background:var(--accent);color:var(--on-accent)}
-.hero-cv-k{color:var(--muted)}
-.hero-cv + .hero-loc{margin-top:var(--s-4)}
 .tick{animation:tick 2.8s var(--ease) infinite}
 @keyframes tick{0%,62%{transform:rotate(0)}100%{transform:rotate(90deg)}}
 .cue{position:absolute;left:0;right:0;bottom:24px;display:flex;justify-content:center;align-items:center;gap:var(--s-3);font-size:var(--fs-0);font-weight:500;color:var(--muted);opacity:calc(1 - var(--u,0) * 6)}

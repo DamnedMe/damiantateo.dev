@@ -21,6 +21,7 @@ export const nav: typeof it.nav = [
   { href: '#stack', label: 'Stack', i: 5 },
   { href: '#progetti', label: 'Projects', i: 6 },
   { href: '#cv', label: 'CV', i: 7 },
+  { href: '#contatti', label: 'Contact', i: 8 },
 ];
 
 export const dots: typeof it.dots = [
@@ -240,9 +241,6 @@ export const ui: UI = {
   hero: {
     leadPre: 'For over',
     leadPost: 'years I’ve been designing and building enterprise software: microservice architectures, complex web applications and products powered by artificial intelligence.',
-    cta1: 'Let’s work together',
-    cta2: 'See the projects',
-    cta3: 'Download my CV',
     cue: 'Scroll: the tiles fall into place',
   },
   bio: {

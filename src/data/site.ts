@@ -26,6 +26,7 @@ export const nav = [
   { href: '#stack', label: 'Stack', i: 5 },
   { href: '#progetti', label: 'Progetti', i: 6 },
   { href: '#cv', label: 'CV', i: 7 },
+  { href: '#contatti', label: 'Contatti', i: 8 },
 ];
 
 export const dots = [
@@ -305,9 +306,6 @@ export const ui = {
   hero: {
     leadPre: 'Da oltre',
     leadPost: 'anni progetto e sviluppo software enterprise: architetture a microservizi, applicazioni web complesse e prodotti potenziati dall’intelligenza artificiale.',
-    cta1: 'Lavoriamo insieme',
-    cta2: 'Guarda i progetti',
-    cta3: 'Scarica il CV',
     cue: 'Scorri: le tessere si compongono',
   },
   bio: {

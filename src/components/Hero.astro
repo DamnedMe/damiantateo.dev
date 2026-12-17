@@ -14,11 +14,11 @@ const letters = (word: string, line: number) => word.split('').map((ch, ci) => (
   <div class="top"><div class="wrap top-in">
     <Brand />
     <nav class="nav" aria-label={ui.navAria}>
-      {nav.map((n) => <a href={n.href} data-i={n.i}>{n.label}</a>)}
+      {nav.map((n) => <a href={n.href} data-i={n.i} class:list={{ 'nav-ct': n.i === 8 }}>{n.label}</a>)}
     </nav>
     <LangSwitch />
     <button class="btn btn-icon js-theme" type="button" aria-label={ui.themeAria}><Icon name="theme" /></button>
-    <a class="btn btn-s" href="#contatti">{ui.contact}</a>
+    <a class="btn btn-s top-ct" href="#contatti">{ui.contact}</a>
   </div></div>
   <div class="wrap grid"><div class="col">
     <div class="hero-in"><p class="hero-role hero-fade">{site.role}</p></div>
@@ -27,11 +27,6 @@ const letters = (word: string, line: number) => word.split('').map((ch, ci) => (
     </h1>
     <div class="hero-in"><div class="hero-fade">
       <p class="lead">{ui.hero.leadPre} <span data-anni="w">{yearsInWords(years, ui.yearWords)}</span> {ui.hero.leadPost}</p>
-      <div class="actions">
-        <a class="cta cta-1" href="#contatti"><span>{ui.hero.cta1}</span><i class="ar"><Icon name="arrow-ne" /></i></a>
-        <a class="cta cta-2" href="#progetti"><span>{ui.hero.cta2}</span><i class="ar"><Icon name="arrow-down" /></i></a>
-      </div>
-      <a class="hero-cv" href="#cv"><i class="ar"><Icon name="download" /></i><span>{ui.hero.cta3}</span><span class="hero-cv-k label">PDF · IT / EN</span></a>
       <p class="hero-loc label">{site.location}</p>
     </div></div>
   </div></div>
