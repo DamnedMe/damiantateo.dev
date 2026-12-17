@@ -240,9 +240,6 @@ export const ui: UI = {
   hero: {
     leadPre: 'For over',
     leadPost: 'years I’ve been designing and building enterprise software: microservice architectures, complex web applications and products powered by artificial intelligence.',
-    cta1: 'Let’s work together',
-    cta2: 'See the projects',
-    cta3: 'Download my CV',
     cue: 'Scroll: the tiles fall into place',
   },
   bio: {
